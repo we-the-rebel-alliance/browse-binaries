@@ -68,13 +68,13 @@ the `docs` job builds the site strictly and the `ci` check must pass.
 
 ## 6. Publish the release, as the owner
 
-Tag a `main` commit whose CI passed, then attach the four tarballs:
+Create the release on a `main` commit whose CI passed, with the four tarballs:
 
 ```bash
 version=0.0.15
-git tag "v${version}"
 gh release create "v${version}" browse-*-"${version}".tgz \
   --repo we-the-rebel-alliance/browse-binaries \
+  --target main \
   --title "browse ${version} binaries" \
   --notes "Pinned browse ${version} tarballs for browse-plugin. The SHA-256 pins are in browse-plugin/manifest/browse.json."
 ```
