@@ -35,6 +35,9 @@ jobs:
   deploy:
     name: deploy
     needs: build
+    # The site publishes only from the default branch: a pull request builds and stops, and a manual
+    # run on another branch builds and stops too.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: boxd-public
     timeout-minutes: 10
     environment:

@@ -59,9 +59,12 @@ The site is published at <https://we-the-rebel-alliance.github.io/browse-binarie
 
 ## Development
 
-The repository holds no code. Its check is the documentation site, built strictly, and CI runs the same commands:
+The repository holds no code. Its checks are the documentation site, built strictly, and the workflows' guard;
+CI runs the same commands:
 
 ```bash
+python3 -m unittest discover -s tests -v
+
 python3 -m venv .venv
 .venv/bin/pip install -r docs/requirements.txt
 .venv/bin/mkdocs build --strict

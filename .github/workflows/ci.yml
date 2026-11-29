@@ -26,11 +26,22 @@ jobs:
       - run: python3 -m venv .venv && .venv/bin/pip install -r docs/requirements.txt
       - run: .venv/bin/mkdocs build --strict
 
+  # The docs workflow's guard: its deploy runs only on a push to main, and its build on every trigger.
+  workflows:
+    name: workflows
+    runs-on: boxd-public
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -v
+
   # The one check the branch rule requires (`ci`): it passes only when every job above passed.
   ci:
     name: ci
     if: always()
-    needs: [docs]
+    needs: [docs, workflows]
     runs-on: boxd-public
     timeout-minutes: 5
     steps:

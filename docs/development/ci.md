@@ -6,18 +6,26 @@ Two workflows, both on our public runner, `boxd-public`.
 
 - `docs` installs `docs/requirements.txt` and builds the site with `mkdocs build --strict`, on every pull request
   and on a push to `main`.
-- `ci` needs `docs` and is the one required check on `main`. It passes only when `docs` passed.
+- `workflows` runs the tests in `tests/`, which hold the guard on the docs workflow's deploy and keep the `ci` job
+  needing every other job.
+- `ci` needs `docs` and `workflows` and is the one required check on `main`. It passes only when each of them passed.
 
 ## `docs.yml`
 
 On a push to `main`, `docs.yml` builds the site again and publishes it to GitHub Pages at
 <https://we-the-rebel-alliance.github.io/browse-binaries/>. Pages is a repository setting, and the master turns it on.
 
+The `deploy` job carries its own guard, `if: github.event_name == 'push' && github.ref == 'refs/heads/main'`: a pull
+request builds the site and stops, a manual run on another branch builds and stops, and only a push to `main`
+publishes. The build runs on every trigger.
+
 ## Locally
 
 CI runs the same commands:
 
 ```bash
+python3 -m unittest discover -s tests -v
+
 python3 -m venv .venv
 .venv/bin/pip install -r docs/requirements.txt
 .venv/bin/mkdocs build --strict
