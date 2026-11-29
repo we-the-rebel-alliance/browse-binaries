@@ -19,7 +19,7 @@ browse-plugin records the same four values, plus the unpacked binary's size and 
 {
   "target": "linux-x64",
   "asset": "opencode-browse-linux-x64-0.0.15.tgz",
-  "url": "https://anoma.ly/release/browse/files/<hash>/opencode-browse-linux-x64-0.0.15.tgz",
+  "url": "https://anoma.ly/release/browse/files/282f6e9e8395eb918e6cde5c27f8222fdc6b415b6097b5373c18d07a2f871fa4/opencode-browse-linux-x64-0.0.15.tgz",
   "tgzSha256": "282f6e9e8395eb918e6cde5c27f8222fdc6b415b6097b5373c18d07a2f871fa4",
   "tgzBytes": 63212548,
   "sha256": "df67bf95d4a5d86d27762b12fd502a2e02861882a449bd52e6fe08d74da90227",
