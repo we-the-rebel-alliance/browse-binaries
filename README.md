@@ -16,12 +16,11 @@ by size and SHA-256 are available from this organisation as well as from the ven
 
 ## What it does
 
-- Mirrors the browse CLI tarball for each target browse-plugin supports: macOS arm64, macOS x64, Linux arm64 and Linux x64.
-- Keeps every tarball byte for byte, so its SHA-256 is the upstream value and an existing pin keeps matching.
-- Tags each release with the upstream CLI version: `v0.0.15` carries browse 0.0.15.
-- Names each asset for its target: `browse-<target>-<version>.tgz`.
-- Records the size and SHA-256 of every asset in the docs, for a check by hand.
-- Holds no code: a README, the documentation site and the CI that builds it.
+- **Download the CLI for your target:** macOS arm64 or x64, Linux arm64 or x64, one tarball each.
+- **Check a download by size and SHA-256**, against the values recorded here and in browse-plugin's pin.
+- **Pin a version by tag:** `v0.0.15` is browse 0.0.15, and the bytes are the upstream release's, unchanged.
+- **Trace a release to its upstream:** the upstream target, asset name and licence are recorded for every one.
+- **Read the archive before you run it:** three files and no install script.
 
 ## Highlights
 
