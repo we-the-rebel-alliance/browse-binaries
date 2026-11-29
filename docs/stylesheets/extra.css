@@ -1,0 +1,58 @@
+/* Custom colours for browse-binaries */
+:root {
+  --md-primary-fg-color: #7c3aed;
+  --md-accent-fg-color: #f59e0b;
+}
+
+/* Better code block styling */
+.md-typeset code {
+  background-color: var(--md-code-bg-color);
+  border-radius: 0.2rem;
+  padding: 0.1rem 0.3rem;
+}
+
+/* Larger headings */
+.md-typeset h1 {
+  font-weight: 700;
+}
+
+/* Subtitle styling */
+.md-typeset .subtitle {
+  font-size: 1.25rem;
+  color: var(--md-default-fg-color--light);
+  margin-top: -0.5rem;
+  margin-bottom: 2rem;
+}
+
+/* Feature grid enhancements */
+.md-typeset .grid.cards > ul > li {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.md-typeset .grid.cards > ul > li:hover {
+  border-color: var(--md-accent-fg-color);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Better table styling */
+.md-typeset table:not([class]) {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.md-typeset table:not([class]) th {
+  background-color: var(--md-default-fg-color--lightest);
+}
+
+/* Mermaid diagrams: readable sizing + responsive width */
+.md-typeset .mermaid {
+  font-size: 0.9rem;
+  overflow-x: auto;
+}
+
+.md-typeset .mermaid svg {
+  width: 100%;
+  height: auto;
+}
