@@ -23,5 +23,5 @@ python3 -m venv .venv
 .venv/bin/mkdocs build --strict
 ```
 
-`mkdocs build --strict` treats a warning as a failure: a page missing from the navigation, a broken relative link and
-an unknown reference all stop the build, so the site never merges in a worse state than it was.
+`mkdocs build --strict` treats a warning as a failure: a relative link to a missing page and an unknown reference
+both stop the build, so a page never merges broken.
