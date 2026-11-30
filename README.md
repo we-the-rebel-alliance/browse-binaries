@@ -22,6 +22,27 @@ by size and SHA-256 are available from this organisation as well as from the ven
 - **Trace a release to its upstream:** the upstream target, asset name and licence are recorded for every one.
 - **Read the archive before you run it:** three files and no install script.
 
+## Contract
+
+- **For:** the builds and people that need the browse CLI's released bytes from this organisation, for the four
+  targets browse-plugin runs on: macOS arm64 and x64, and Linux arm64 and x64 on glibc.
+- **Not for:** building browse, holding its source, or installing the plugin. Anomaly builds and publishes the CLI at
+  [anomalyco/browse](https://github.com/anomalyco/browse);
+  [browse-plugin](https://github.com/we-the-rebel-alliance/browse-plugin) holds the pin in its `manifest/browse.json`.
+- **Publishes:** one GitHub Release for each mirrored browse version, tagged `v<version>`, carrying four tarballs:
+  `browse-darwin-arm64-<version>.tgz`, `browse-darwin-x64-<version>.tgz`, `browse-linux-arm64-gnu-<version>.tgz` and
+  `browse-linux-x64-gnu-<version>.tgz`. Each is the upstream tarball byte for byte, versioned by the browse CLI version
+  in its name and in `package/package.json`; it has no schema or API version of its own.
+- **Consumes:** the four tarballs of [anomalyco/browse](https://github.com/anomalyco/browse), from Anomaly's release
+  service, pinned by its upstream version, its size in bytes and its SHA-256. While the channel names the version, the
+  values come from [its channel manifest](https://anoma.ly/release/browse/cli/stable.json); once it has moved on, from
+  [browse-plugin's `manifest/browse.json`](https://github.com/we-the-rebel-alliance/browse-plugin/blob/master/manifest/browse.json).
+  They are recorded on [Releases](docs/reference/releases.md).
+- **Run by:** people and builds that download an asset and pin it by tag, size and SHA-256
+  ([Installation](docs/getting-started/installation.md)); nothing installs it automatically, and `deploy` does not pin
+  it. browse-plugin records the same bytes in its pin, and its releases carry the binary that pin names, so the mirror
+  is a second source of the same bytes rather than the plugin's install path.
+
 ## Highlights
 
 - **Byte for byte:** no rebuild and no repack, so the vendor's hashes and ours are the same.
@@ -52,7 +73,7 @@ hash with the one on [Releases](docs/reference/releases.md); use `shasum -a 256 
 |---|---|
 | Getting started | [Installation](docs/getting-started/installation.md), [Quick start](docs/getting-started/quickstart.md) |
 | Guides | [Verify a download](docs/guides/verify-a-download.md), [Pin a tarball](docs/guides/pin-a-tarball.md) |
-| Reference | [Releases](docs/reference/releases.md), [Upstream](docs/reference/upstream.md) |
+| Reference | [Contract](docs/reference/contract.md), [Releases](docs/reference/releases.md), [Upstream](docs/reference/upstream.md) |
 | Development | [Mirroring a release](docs/development/mirroring-a-release.md), [CI](docs/development/ci.md) |
 
 The site is published at <https://we-the-rebel-alliance.github.io/browse-binaries/>.
