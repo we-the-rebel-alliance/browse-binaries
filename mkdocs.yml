@@ -105,6 +105,7 @@ nav:
       - Verify a download: guides/verify-a-download.md
       - Pin a tarball: guides/pin-a-tarball.md
   - Reference:
+      - Contract: reference/contract.md
       - Releases: reference/releases.md
       - Upstream: reference/upstream.md
   - Development:

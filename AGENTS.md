@@ -29,7 +29,7 @@ the repository holds Markdown, the MkDocs site and the tests that guard the work
 docs/                 the MkDocs site, published to GitHub Pages
 docs/getting-started/ installation and the first commands
 docs/guides/          verify a download, pin a tarball
-docs/reference/       releases, with the size and SHA-256 of every asset, and the upstream names
+docs/reference/       the contract, the releases with the size and SHA-256 of every asset, and the upstream names
 docs/development/     mirroring a release, and CI
 tests/                the guards on the workflows and on the repository's files
 .github/workflows/    ci.yml and docs.yml
@@ -40,7 +40,7 @@ mkdocs.yml            the site's navigation and theme
 
 | Command | Does |
 |---|---|
-| `python3 -m unittest discover -s tests -v` | the guards on the workflows and on the repository's files: the Pages deploy runs only on a push to `main`, `ci` needs every other job, and the three policy files are present |
+| `python3 -m unittest discover -s tests -v` | the guards on the workflows and on the repository's files: the Pages deploy runs only on a push to `main`, `ci` needs every other job, the README and the docs state the contract, and the three policy files are present |
 | `python3 -m venv .venv` | creates the docs toolchain's virtual environment |
 | `.venv/bin/pip install -r docs/requirements.txt` | installs the pinned MkDocs and plugins |
 | `.venv/bin/mkdocs build --strict` | builds the site; a warning, a broken link or an unknown reference fails it |
