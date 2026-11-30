@@ -71,7 +71,8 @@ python3 -m venv .venv
 ```
 
 `mkdocs serve` previews the site while you write. The pages are Markdown in `docs/`, and `mkdocs.yml` holds the
-navigation and the theme.
+navigation and the theme. Read [CONTRIBUTING.md](CONTRIBUTING.md) before a pull request; it has the checks and the
+rules.
 
 ## Release
 
