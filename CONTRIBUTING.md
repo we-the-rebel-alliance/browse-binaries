@@ -1,0 +1,39 @@
+# Contributing
+
+browse-binaries holds the browse CLI's released tarballs, mirrored for browse-plugin's four targets. Read
+[AGENTS.md](AGENTS.md) first: it says what the repository holds, how a version is mirrored, and the rules that keep
+the bytes the vendor's.
+
+## Before a pull request
+
+You need Python 3 and `git`. There is no compiler, no Node and no package to install. These are the checks CI runs:
+
+```bash
+python3 -m unittest discover -s tests -v
+
+python3 -m venv .venv
+.venv/bin/pip install -r docs/requirements.txt
+.venv/bin/mkdocs build --strict
+```
+
+`mkdocs build --strict` treats a warning as a failure, so a relative link to a missing page stops a pull request
+before CI does. `mkdocs serve` previews the site while you write.
+
+## The docs
+
+The pages are Markdown in `docs/`, and `mkdocs.yml` holds the navigation and the theme. A page in the `nav` with no
+file fails the strict build, and a page on disk that the `nav` does not name is not in the navigation. Write in
+British English, spell "licence" with a c, and avoid em dashes.
+
+## A release
+
+Only the owner mirrors a version and cuts its tag: [Mirroring a release](docs/development/mirroring-a-release.md).
+A pull request may carry the release table's rows and the version's values, and it waits for the owner to publish.
+Never tag, publish, or attach an asset of your own.
+
+## A pull request
+
+- One change per pull request.
+- Conventional commits: `docs:`, `ci:` or `fix:`.
+- The body says what changed, why, and the exact checks you ran.
+- A new or changed page is linked from the page that should reach it, and the strict build is green.
