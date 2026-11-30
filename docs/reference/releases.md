@@ -16,6 +16,9 @@ Every asset is the upstream tarball of the same version, byte for byte. Its upst
 [Upstream](upstream.md); the unpacked binary's size and SHA-256 are in browse-plugin's
 [`manifest/browse.json`](https://github.com/we-the-rebel-alliance/browse-plugin/blob/master/manifest/browse.json).
 
+A release made by the `release` workflow also carries `SHA256SUMS`, one `<sha256>  <asset>` line for each of the four
+tarballs. v0.0.15 carries the four tarballs alone.
+
 Every release is listed on the
 [releases page](https://github.com/we-the-rebel-alliance/browse-binaries/releases).
 

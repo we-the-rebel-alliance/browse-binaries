@@ -9,8 +9,9 @@ where this file is silent, it decides.
 browse-binaries holds the browse CLI's released tarballs, mirrored for the four platforms
 [browse-plugin](https://github.com/we-the-rebel-alliance/browse-plugin) runs on: macOS arm64 and x64, and Linux arm64
 and x64 on glibc. Each release is the upstream tarball of one browse version, byte for byte, under this repository's
-own tag, with the size and SHA-256 of every asset written down. It is not a build of browse and carries no source:
-the repository holds Markdown, the MkDocs site and the tests that guard the workflows.
+own tag, with the size and SHA-256 of every asset written down. It is not a build of browse and carries no product
+source: the repository holds Markdown, the MkDocs site, the tests that guard the workflows, and the script the
+`release` workflow runs.
 
 ## Names
 
@@ -32,7 +33,8 @@ docs/guides/          verify a download, pin a tarball
 docs/reference/       releases, with the size and SHA-256 of every asset, and the upstream names
 docs/development/     mirroring a release, and CI
 tests/                the guards on the workflows and on the repository's files
-.github/workflows/    ci.yml and docs.yml
+.github/workflows/    ci.yml, docs.yml and release.yml
+scripts/              release.py, which the release workflow runs
 mkdocs.yml            the site's navigation and theme
 ```
 
@@ -52,17 +54,12 @@ one required check is `ci`, which needs `docs` and `workflows` and passes only w
 ## Mirroring a release
 
 The procedure is [Mirroring a release](docs/development/mirroring-a-release.md); follow it, and keep that page and
-the release table true rather than writing a second copy here. In short:
+the release table true rather than writing a second copy here.
 
-1. Read the version and the four values, from the upstream channel manifest while it names the version, or from
-   browse-plugin's `manifest/browse.json` once the channel has moved on.
-2. Download the four tarballs from the upstream paths.
-3. Check each tarball's size and SHA-256 before renaming it.
-4. Rename only, after the target: `opencode-browse-<upstream-target>-<version>.tgz` becomes
-   `browse-<target>-<version>.tgz`. Never repack and never edit an archive.
-5. Update `docs/reference/releases.md`: the version heading and the four rows of the table.
-6. The tag and the release are the owner's, on a `main` commit whose CI passed: `gh release create` with the four
-   tarballs. An agent prepares the change and stops there.
+The `release` workflow is the only way a version is published. It resolves the four values, downloads and checks each
+tarball, renames it after the target, writes `SHA256SUMS`, and creates the tag and the Release on `main`. It never
+replaces an existing tag or asset. A dispatch with `dry_run` does the checks and publishes nothing; an agent proves a
+change with that dry run and stops there, and the owner runs the real dispatch.
 
 A tarball that fails a check is downloaded again, never repaired. A version's values come from that version alone:
 never guess one, and never take one from another release.
@@ -71,7 +68,7 @@ never guess one, and never take one from another release.
 
 1. **The bytes are the vendor's.** No rebuild, no repack and no edit, and no added or removed path. A mirror change
    is a download, a check and a rename, nothing else.
-2. **A tag is not reused.** The owner cuts it once the pull request merged and its checks passed.
+2. **A tag is not reused.** The owner runs the `release` workflow once the pull request merged and its checks passed.
 3. **The release table is the record.** `docs/reference/releases.md` holds the size and SHA-256 of every published
    asset. browse-plugin records the same values, so a mirrored version moves both pins in the same window.
 4. **The strict build holds the site.** `mkdocs build --strict` fails on a relative link to a missing page and on an
@@ -90,11 +87,12 @@ never guess one, and never take one from another release.
 - One change per pull request. A version's rows in the release table travel with the change that names it.
 - Conventional commits: `docs:`, `ci:` or `fix:`.
 - The body says what changed, why, and the checks you ran.
-- A release pull request waits for the owner. Never tag, publish or upload an asset of your own.
+- A release pull request waits for the owner. Never tag, publish, upload an asset or dispatch a real release of your
+  own.
 
 ## Forbidden
 
 - Repacking, rebuilding or editing a tarball, or attaching one whose size or SHA-256 is not the recorded value.
-- Publishing a release or a tag, or deploying the site by hand.
+- Publishing a release or a tag by any route other than the `release` workflow, or deploying the site by hand.
 - Committing `site/`, the build output.
 - Taking a value from another version, or from the channel once it has moved past the version being mirrored.

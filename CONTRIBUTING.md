@@ -27,9 +27,10 @@ British English, spell "licence" with a c, and avoid em dashes.
 
 ## A release
 
-Only the owner mirrors a version and cuts its tag: [Mirroring a release](docs/development/mirroring-a-release.md).
-A pull request may carry the release table's rows and the version's values, and it waits for the owner to publish.
-Never tag, publish, or attach an asset of your own.
+Only the owner publishes a version, by dispatching the `release` workflow on `main`:
+[Mirroring a release](docs/development/mirroring-a-release.md). A pull request may carry the release table's rows and
+the version's values, and it waits for the owner to dispatch the workflow. Never tag, publish, attach an asset or
+dispatch a real release of your own.
 
 ## A pull request
 
