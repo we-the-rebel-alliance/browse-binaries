@@ -47,6 +47,8 @@ by size and SHA-256 are available from this organisation as well as from the ven
 
 - **Byte for byte:** no rebuild and no repack, so the vendor's hashes and ours are the same.
 - **Pinned by tag:** a version is a tag, never a channel, and a tag is not reused.
+- **Published by its own workflow:** one dispatch mirrors a version, checks every byte against the upstream size and
+  SHA-256, and never replaces a release.
 - **Four targets per release:** macOS arm64 and x64, Linux arm64 and x64, all glibc.
 - **Checked on every pull request:** the documentation site builds with `--strict`.
 - **A verification guide:** the size, the SHA-256 and the archive contents, with a command for macOS and for Linux.
@@ -80,8 +82,8 @@ The site is published at <https://we-the-rebel-alliance.github.io/browse-binarie
 
 ## Development
 
-The repository holds no code. Its checks are the documentation site, built strictly, and the workflows' guard;
-CI runs the same commands:
+The repository holds no product source. Its checks are the documentation site, built strictly, and the workflows'
+guards; CI runs the same commands:
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -97,10 +99,11 @@ rules.
 
 ## Release
 
-A release is a tag `v<version>`, named for the upstream browse version, with the four tarballs attached as
-`browse-<target>-<version>.tgz`. Only the owner cuts one. [Mirroring a release](docs/development/mirroring-a-release.md)
-has the steps, including the check of each tarball against the upstream size and SHA-256 and the update to
-[the release reference](docs/reference/releases.md).
+A release is a tag `v<version>`, named for the upstream browse version, with the four tarballs
+`browse-<target>-<version>.tgz` and `SHA256SUMS` attached. The `release` workflow creates it: it downloads each
+tarball, checks its size and SHA-256, writes `SHA256SUMS` and publishes the tag and the Release, and it never
+replaces one. Only the owner runs it. [Mirroring a release](docs/development/mirroring-a-release.md) has the
+procedure, including the dry run and the update to [the release reference](docs/reference/releases.md).
 
 ## Licence
 

@@ -1,91 +1,94 @@
 # Mirroring a release
 
-A mirror release copies one upstream browse release, without a rebuild: read the upstream values, download the four
-tarballs, verify them, publish the tag and update this site. Only the owner cuts a tag and a release; an agent never
-publishes one on its own.
+A mirror release copies one upstream browse release, without a rebuild. The `release` workflow does it, and it is the
+only way: it reads the version's values, downloads the four tarballs, checks each by size and SHA-256, renames them,
+writes `SHA256SUMS`, and creates the tag and the Release. A version is published once; the workflow never replaces an
+existing tag or asset. Only the owner runs a real dispatch; an agent runs the dry run and stops there.
 
 ```mermaid
 flowchart LR
-  A[Upstream channel manifest] --> B[Four tarballs]
-  B --> C[Check size and SHA-256]
-  C --> D[Tag v-version and release]
-  D --> E[Release reference]
-  D --> F[browse-plugin's pin]
+  A[workflow_dispatch with the version] --> B[The channel, or browse-plugin's pin]
+  B --> C[Four tarballs]
+  C --> D[Check size and SHA-256]
+  D --> E[Write SHA256SUMS]
+  E --> F[Tag v-version and Release]
+  F --> G[Release reference]
+  F --> H[browse-plugin's pin]
 ```
 
-## 1. Read the version and its values
+## 1. Choose the version and read its values
 
-Choose the upstream version to mirror, the one browse-plugin moves to, and read the channel manifest at
-<https://anoma.ly/release/browse/cli/stable.json> while that version is the channel's current one. Record, for each
-of the four targets, the path, the size and the SHA-256.
+Mirror the version browse-plugin moves to. The workflow reads its values from one of two places, and it chooses:
 
-If the version has left the channel, its values are the ones browse-plugin's `manifest/browse.json` records for it.
-Do not take a value from a different version or guess one.
+- the upstream channel manifest at <https://anoma.ly/release/browse/cli/stable.json>, while it names the version;
+- browse-plugin's `manifest/browse.json`, once the channel has moved on.
 
-## 2. Download the four tarballs
+A version that neither names is not mirrored: the workflow stops and says which version each holds. Do not take a value
+from another version or guess one. The four values are the upstream tarball's path, its size in bytes and its SHA-256,
+for each target on [Upstream](../reference/upstream.md).
 
-```bash
-version=0.0.15
-base=https://anoma.ly/release/browse/files
-mkdir -p "browse-${version}" && cd "browse-${version}"
+## 2. Dry run it
 
-# One download for each target, from the path, size and SHA-256 the manifest gives:
-curl -fsSLO "${base}/<hash>/opencode-browse-linux-x64-${version}.tgz"
-```
-
-## 3. Verify before renaming
+A dispatch with `dry_run` true downloads, checks and names the four tarballs, prints their names, sizes and SHA-256s,
+and stops. It creates no tag and no Release, so it can run on a branch:
 
 ```bash
-file="opencode-browse-linux-x64-${version}.tgz"
-sha=282f6e9e8395eb918e6cde5c27f8222fdc6b415b6097b5373c18d07a2f871fa4
-bytes=63212548
-
-test "$(stat -c '%s' "$file")" = "$bytes"
-printf '%s  %s\n' "$sha" "$file" | sha256sum -c -
-```
-
-Repeat for all four. A tarball that fails either check is downloaded again, not repaired.
-
-## 4. Rename, never repack
-
-```bash
-mv "opencode-browse-linux-x64-${version}.tgz" "browse-linux-x64-gnu-${version}.tgz"
-```
-
-The four mirror names are on [Upstream](../reference/upstream.md). Unpack one and check the binary:
-
-```bash
-tar -xzf "browse-linux-x64-gnu-${version}.tgz"
-./package/bin/browse --version
-```
-
-It must print the version. The archive's SHA-256 must still be the upstream value, since only the file name changed.
-
-## 5. Update the docs
-
-Edit [Releases](../reference/releases.md): the version heading and the four rows of the table. Open a pull request;
-the `docs` job builds the site strictly and the `ci` check must pass.
-
-## 6. Publish the release, as the owner
-
-Create the release on a `main` commit whose CI passed, with the four tarballs:
-
-```bash
-version=0.0.15
-gh release create "v${version}" browse-*-"${version}".tgz \
+gh workflow run release.yml \
   --repo we-the-rebel-alliance/browse-binaries \
-  --target main \
-  --title "browse ${version} binaries" \
-  --notes "Pinned browse ${version} tarballs for browse-plugin. The SHA-256 pins are in browse-plugin/manifest/browse.json."
+  --ref <branch> \
+  -f version=0.1.5 \
+  -f dry_run=true
 ```
 
-Then read the published assets back and hash one again:
+The same code runs locally, which is how a change to the workflow is proved before it merges:
 
 ```bash
-gh release view "v${version}" --repo we-the-rebel-alliance/browse-binaries --json assets
+python3 scripts/release.py prepare --version 0.1.5 --output-dir dist
 ```
 
-## 7. Move browse-plugin's pin
+It writes the four assets and `dist/SHA256SUMS`, one `<sha256>  <asset>` line for each. Compare the values with the
+upstream ones before going further.
+
+## 3. Record it on Releases
+
+Add the version heading and the four rows of size and SHA-256 to [Releases](../reference/releases.md), and merge that
+pull request. The `docs` job builds the site strictly and `ci` must pass, so the Release is cut from a `main` commit
+that already records it.
+
+## 4. Publish it
+
+Dispatch the workflow on `main` with the version, without its `v` (`0.1.5`, not `v0.1.5`):
+
+```bash
+gh workflow run release.yml \
+  --repo we-the-rebel-alliance/browse-binaries \
+  --ref main \
+  -f version=0.1.5
+```
+
+The workflow then:
+
+1. resolves the four values again, and downloads each tarball under its upstream name;
+2. checks its size and SHA-256, and downloads it again, never repairs it, if either differs;
+3. renames it to `browse-<target>-<version>.tgz`, with no repack;
+4. writes `SHA256SUMS`, one line for each of the four assets;
+5. checks that neither the tag `v<version>` nor its Release exists, creates both at the `main` commit the run read,
+   and attaches the four tarballs and `SHA256SUMS`.
+
+Only a run on `main` publishes: a real dispatch on any other branch fails before it downloads anything. A tag or a
+Release that already exists stops the run before anything is written, so a version is never published twice.
+
+## 5. Check the Release
+
+Read the assets back and compare their names and sizes with the prepared files:
+
+```bash
+gh release view "v0.1.5" --repo we-the-rebel-alliance/browse-binaries --json assets
+```
+
+The Release carries `SHA256SUMS` beside the four tarballs. Its tag points at a `main` commit whose CI passed.
+
+## 6. Move browse-plugin's pin
 
 browse-plugin records the same tarballs in its own `manifest/browse.json`, at the upstream paths. Its pin moves in a
 pull request there, so the plugin and the mirror name the same release in the same change window.
