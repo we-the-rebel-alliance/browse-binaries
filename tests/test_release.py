@@ -317,6 +317,26 @@ class Prepare(unittest.TestCase):
             self.assertIn("expected", str(error.exception))
             self.assertEqual(0, len(list(directory.glob("*.tgz"))))
 
+    def test_a_tarball_of_the_right_size_with_the_wrong_sha256_is_refused(self):
+        version = "0.0.15"
+        pin, blobs, fetch_json = self.sources(version)
+        first, _ = release.TARGETS[0]
+        expected = pin["targets"][first]["tgzSha256"]
+
+        def fetch(url, path):
+            data = b"x" * len(blobs[url])
+            path.write_bytes(data)
+            return len(data), digest(data)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                with self.assertRaises(release.ReleaseError) as error:
+                    release.prepare(version, directory, fetch_json=fetch_json, fetch=fetch)
+            message = str(error.exception)
+            self.assertIn(expected, message)
+            self.assertEqual(0, len(list(directory.glob("*.tgz"))))
+
 
 class Publish(unittest.TestCase):
     def test_an_existing_release_is_never_replaced(self):
