@@ -27,7 +27,7 @@ British English, spell "licence" with a c, and avoid em dashes.
 
 ## A release
 
-Only the owner publishes a version, by dispatching the `release` workflow on `main`:
+Only the owner publishes a version, by dispatching the `release` workflow on `master`:
 [Mirroring a release](docs/development/mirroring-a-release.md). A pull request may carry the release table's rows and
 the version's values, and it waits for the owner to dispatch the workflow. Never tag, publish, attach an asset or
 dispatch a real release of your own.

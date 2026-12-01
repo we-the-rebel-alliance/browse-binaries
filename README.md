@@ -2,7 +2,7 @@
 
 <div align="center">
 
-[![CI](https://github.com/we-the-rebel-alliance/browse-binaries/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/we-the-rebel-alliance/browse-binaries/actions/workflows/ci.yml)
+[![CI](https://github.com/we-the-rebel-alliance/browse-binaries/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/we-the-rebel-alliance/browse-binaries/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-mkdocs%20material-blue.svg?logo=materialformkdocs&logoColor=white)](https://we-the-rebel-alliance.github.io/browse-binaries/)
 [![Release](https://img.shields.io/github/v/release/we-the-rebel-alliance/browse-binaries?logo=github)](https://github.com/we-the-rebel-alliance/browse-binaries/releases)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-yellow.svg)](LICENSE)

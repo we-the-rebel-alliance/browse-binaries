@@ -31,7 +31,7 @@ asks every repository to state the same five lines; this page is the full versio
   Each asset is the upstream tarball byte for byte, with the browse CLI version in its name and in
   `package/package.json`. It has no schema or API version of its own: the artefact is a binary archive, and the CLI
   version is the one contract it carries. [Releases](releases.md) records the size and SHA-256 of every asset of every
-  release. The docs site is published separately to GitHub Pages from `main`, not as a release artefact.
+  release. The docs site is published separately to GitHub Pages from `master`, not as a release artefact.
 
 - **Consumes:** the four tarballs of [anomalyco/browse](https://github.com/anomalyco/browse), from Anomaly's release
   service, pinned by its upstream version, its size in bytes and its SHA-256.

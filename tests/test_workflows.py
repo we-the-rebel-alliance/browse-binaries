@@ -1,10 +1,9 @@
-"""The docs workflow: its deploy runs only on a push to the default branch, and its build on every trigger.
+"""The docs workflow: its deploy runs only on a push to master, and its build on every trigger.
 
 The rule is how-we-work/repository-style.md, "The deploy runs only on a push to the default branch".
 The deploy job carries its own `if:`, so a pull request builds the site and stops, and a manual run on
-another branch builds and stops. The push triggers and the guard admit both `main` and `master`, so the
-default branch runs them before and after the rename. Remove the guard, or drop either branch, and this
-test fails.
+another branch builds and stops. The push triggers and the guard name `master` alone, the default branch
+after the rename. Remove the guard, or widen either to another branch, and this test fails.
 
     python3 -m unittest discover -s tests -v
 """
@@ -14,8 +13,7 @@ import re
 import unittest
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
-GUARD = ("github.event_name == 'push' && "
-         "(github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')")
+GUARD = "github.event_name == 'push' && github.ref == 'refs/heads/master'"
 
 
 def text(name):
@@ -46,7 +44,7 @@ class DocsWorkflow(unittest.TestCase):
     def setUp(self):
         self.docs = text("docs.yml")
 
-    def test_the_deploy_runs_only_on_a_push_to_the_default_branch(self):
+    def test_the_deploy_runs_only_on_a_push_to_master(self):
         self.assertEqual([GUARD], own(job(self.docs, "deploy"), "if"))
 
     def test_the_build_runs_on_every_trigger(self):
@@ -70,10 +68,10 @@ class CiWorkflow(unittest.TestCase):
 
 
 class PushTriggers(unittest.TestCase):
-    def test_a_push_to_either_branch_runs_ci_and_the_docs_workflow(self):
+    def test_a_push_to_master_runs_ci_and_the_docs_workflow(self):
         for name in ("ci.yml", "docs.yml"):
             with self.subTest(workflow=name):
-                self.assertRegex(text(name), r"(?m)^    branches: \[main, master\]$")
+                self.assertRegex(text(name), r"(?m)^    branches: \[master\]$")
 
 
 if __name__ == "__main__":

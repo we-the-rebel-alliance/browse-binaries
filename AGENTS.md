@@ -42,7 +42,7 @@ mkdocs.yml            the site's navigation and theme
 
 | Command | Does |
 |---|---|
-| `python3 -m unittest discover -s tests -v` | the guards on the workflows and on the repository's files: the Pages deploy runs only on a push to `main`, `ci` needs every other job, the README and the docs state the contract, and the three policy files are present |
+| `python3 -m unittest discover -s tests -v` | the guards on the workflows and on the repository's files: the Pages deploy runs only on a push to `master`, `ci` needs every other job, the README and the docs state the contract, and the three policy files are present |
 | `python3 -m venv .venv` | creates the docs toolchain's virtual environment |
 | `.venv/bin/pip install -r docs/requirements.txt` | installs the pinned MkDocs and plugins |
 | `.venv/bin/mkdocs build --strict` | builds the site; a warning, a broken link or an unknown reference fails it |
@@ -57,7 +57,7 @@ The procedure is [Mirroring a release](docs/development/mirroring-a-release.md);
 the release table true rather than writing a second copy here.
 
 The `release` workflow is the only way a version is published. It resolves the four values, downloads and checks each
-tarball, renames it after the target, writes `SHA256SUMS`, and creates the tag and the Release on `main`. It never
+tarball, renames it after the target, writes `SHA256SUMS`, and creates the tag and the Release on `master`. It never
 replaces an existing tag or asset. A dispatch with `dry_run` does the checks and publishes nothing; an agent proves a
 change with that dry run and stops there, and the owner runs the real dispatch.
 
@@ -74,7 +74,7 @@ never guess one, and never take one from another release.
 4. **The strict build holds the site.** `mkdocs build --strict` fails on a relative link to a missing page and on an
    unknown reference, so a page never merges broken.
 5. **Every job runs on the public runner,** `boxd-public`, and every action is pinned by commit. The `ci` job is the
-   one required check, and the Pages deploy runs only from a push to `main`. [CI](docs/development/ci.md) has the
+   one required check, and the Pages deploy runs only from a push to `master`. [CI](docs/development/ci.md) has the
    detail.
 6. **No secrets.** The repository holds no credential, no token and no account.
 7. **One truth.** The upstream names and the archive's contents are on
