@@ -3,7 +3,7 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
       - run: python3 -m venv .venv && .venv/bin/pip install -r docs/requirements.txt
       - run: .venv/bin/mkdocs build --strict
 
-  # The docs workflow's guard: its deploy runs only on a push to main, and its build on every trigger.
+  # The docs workflow's guard: its deploy runs only on a push to the default branch, and its build on every trigger.
   workflows:
     name: workflows
     runs-on: boxd-public

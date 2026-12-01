@@ -1,9 +1,10 @@
 """The release workflow, and the script it runs: one dispatch mirrors a version, and nothing replaces an asset.
 
-The workflow publishes only from `main`, a dry run stops after the checks, and only the `publish` job holds a write
-token. The script resolves a version's values from the channel while it names the version or from browse-plugin's pin
-once it has moved on, checks each tarball's size and SHA-256, names it after the target, writes `SHA256SUMS`, and
-creates the tag and the Release only when neither exists. Remove one of those and a test here fails.
+The workflow publishes only from the default branch, which is `main` or `master` while the repository's branch
+moves. A dry run stops after the checks, and only the `publish` job holds a write token. The script resolves a
+version's values from the channel while it names the version or from browse-plugin's pin once it has moved on,
+checks each tarball's size and SHA-256, names it after the target, writes `SHA256SUMS`, and creates the tag and
+the Release only when neither exists. Remove one of those and a test here fails.
 
     python3 -m unittest discover -s tests -v
 """
@@ -151,16 +152,20 @@ class ReleaseWorkflow(unittest.TestCase):
         self.assertIn("      dry_run:\n        description:", body)
         self.assertIn("        default: false", body)
 
-    def test_the_publish_job_runs_only_from_main_without_a_dry_run(self):
+    def test_the_publish_job_runs_only_from_the_default_branch_without_a_dry_run(self):
         self.assertEqual(
-            ["inputs.dry_run == false && github.ref == 'refs/heads/main'"],
+            ["inputs.dry_run == false && "
+             "(github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')"],
             own(job(self.text, "publish"), "if"),
         )
 
-    def test_a_real_run_off_main_is_refused(self):
+    def test_a_real_run_off_the_default_branch_is_refused(self):
         block = "\n".join(job(self.text, "mirror"))
         self.assertRegex(block, r"(?m)^        if: inputs\.dry_run == false$")
-        self.assertIn('refs/heads/main', block)
+        self.assertIn(
+            'if [ "$REF" != "refs/heads/main" ] && [ "$REF" != "refs/heads/master" ]; then',
+            block,
+        )
         self.assertIn("nothing was published", block)
 
     def test_the_write_token_is_on_the_publish_job_alone(self):
