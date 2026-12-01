@@ -52,17 +52,17 @@ upstream ones before going further.
 ## 3. Record it on Releases
 
 Add the version heading and the four rows of size and SHA-256 to [Releases](../reference/releases.md), and merge that
-pull request. The `docs` job builds the site strictly and `ci` must pass, so the Release is cut from a `main` commit
+pull request. The `docs` job builds the site strictly and `ci` must pass, so the Release is cut from a `master` commit
 that already records it.
 
 ## 4. Publish it
 
-Dispatch the workflow on `main` with the version, without its `v` (`0.1.5`, not `v0.1.5`):
+Dispatch the workflow on `master` with the version, without its `v` (`0.1.5`, not `v0.1.5`):
 
 ```bash
 gh workflow run release.yml \
   --repo we-the-rebel-alliance/browse-binaries \
-  --ref main \
+  --ref master \
   -f version=0.1.5
 ```
 
@@ -72,10 +72,10 @@ The workflow then:
 2. checks its size and SHA-256, and downloads it again, never repairs it, if either differs;
 3. renames it to `browse-<target>-<version>.tgz`, with no repack;
 4. writes `SHA256SUMS`, one line for each of the four assets;
-5. checks that neither the tag `v<version>` nor its Release exists, creates both at the `main` commit the run read,
+5. checks that neither the tag `v<version>` nor its Release exists, creates both at the `master` commit the run read,
    and attaches the four tarballs and `SHA256SUMS`.
 
-Only a run on `main` publishes: a real dispatch on any other branch fails before it downloads anything. A tag or a
+Only a run on `master` publishes: a real dispatch on any other branch fails before it downloads anything. A tag or a
 Release that already exists stops the run before anything is written, so a version is never published twice.
 
 ## 5. Check the Release
@@ -86,7 +86,7 @@ Read the assets back and compare their names and sizes with the prepared files:
 gh release view "v0.1.5" --repo we-the-rebel-alliance/browse-binaries --json assets
 ```
 
-The Release carries `SHA256SUMS` beside the four tarballs. Its tag points at a `main` commit whose CI passed.
+The Release carries `SHA256SUMS` beside the four tarballs. Its tag points at a `master` commit whose CI passed.
 
 ## 6. Move browse-plugin's pin
 

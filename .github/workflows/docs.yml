@@ -5,7 +5,7 @@ name: docs
 
 on:
   push:
-    branches: [main, master]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -37,7 +37,7 @@ jobs:
     needs: build
     # The site publishes only from the default branch: a pull request builds and stops, and a manual
     # run on another branch builds and stops too.
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: boxd-public
     timeout-minutes: 10
     environment:

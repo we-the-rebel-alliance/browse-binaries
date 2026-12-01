@@ -3,7 +3,7 @@
 
     python3 scripts/release.py prepare --version 0.0.15 --output-dir dist
     python3 scripts/release.py publish --version 0.0.15 --assets dist \
-        --repository we-the-rebel-alliance/browse-binaries --target <main commit>
+        --repository we-the-rebel-alliance/browse-binaries --target <master commit>
 
 `prepare` reads the version's values, downloads and checks the four tarballs, renames them after the target and
 writes SHA256SUMS. `publish` creates the tag and the Release from a prepared directory, and never replaces one.
