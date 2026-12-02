@@ -33,7 +33,7 @@ docs/guides/          verify a download, pin a tarball
 docs/reference/       the contract, the releases with the size and SHA-256 of every asset, and the upstream names
 docs/development/     mirroring a release, and CI
 tests/                the guards on the workflows and on the repository's files
-.github/              CODEOWNERS, actionlint.yaml and the workflows
+.github/              actionlint.yaml and the workflows
 .github/workflows/    ci.yml, docs.yml and release.yml
 scripts/              release.py, which the release workflow runs
 CHANGELOG.md          one section per mirrored release, newest first
@@ -44,7 +44,7 @@ mkdocs.yml            the site's navigation and theme
 
 | Command | Does |
 |---|---|
-| `python3 -m unittest discover -s tests -v` | the guards on the workflows and on the repository's files: the reusable workflows are pinned and the `ci` job needs every other job, the README and the docs state the contract, the changelog has a section per release, and CODEOWNERS names the teams |
+| `python3 -m unittest discover -s tests -v` | the guards on the workflows and on the repository's files: the reusable workflows are pinned and the `ci` job needs every other job, the README and the docs state the contract, and the changelog has a section per release |
 | `python3 -m venv .venv` | creates the docs toolchain's virtual environment |
 | `.venv/bin/pip install -r docs/requirements.txt` | installs the pinned MkDocs and plugins |
 | `.venv/bin/mkdocs build --strict` | builds the site; a warning, a broken link or an unknown reference fails it |

@@ -1,12 +1,9 @@
-"""The files that make the repository readable: AGENTS.md, CONTRIBUTING.md, CHANGELOG.md and CODEOWNERS.
+"""The files that make the repository readable: AGENTS.md, CONTRIBUTING.md and CHANGELOG.md.
 
 how-we-work/repository-style.md asks every repository for AGENTS.md, a public one for CONTRIBUTING.md, and a
-changelog with one section per release. It also asks for `.github/CODEOWNERS`, which names the organisation's teams.
-The two teams #15 names have no write access to this repository yet, so the file names the owner who resolves today
-and keeps the teams as the target in its comment, as `we-the-rebel-alliance/.github` does for its own file. The
-organisation's SECURITY.md lives once, in `we-the-rebel-alliance/.github`, so a copy here is a defect: the `defaults`
-rule of `principles/scripts/repository-check` reports it. Remove one of these files, or its heading, and this test
-fails.
+changelog with one section per release. The organisation's SECURITY.md lives once, in
+`we-the-rebel-alliance/.github`, so a copy here is a defect: the `defaults` rule of
+`principles/scripts/repository-check` reports it. Remove one of these files, or its heading, and this test fails.
 
     python3 -m unittest discover -s tests -v
 """
@@ -22,8 +19,6 @@ CHECKS = (
     ".venv/bin/mkdocs build --strict",
 )
 RUNNERS = ("boxd", "boxd-public", "boxd-windows", "boxd-deploy")
-OWNER = "@joe-broadhead"
-TEAMS = ("@we-the-rebel-alliance/plugin-maintainers", "@we-the-rebel-alliance/contract-maintainers")
 
 
 def read(path):
@@ -55,28 +50,6 @@ class RepositoryFiles(unittest.TestCase):
         releases = re.findall(r"(?m)^## v(\S+)$", read("docs/reference/releases.md"))
         sections = re.findall(r"(?m)^## (\d+\.\d+\.\d+) \(\d{4}-\d{2}-\d{2}\)$", read("CHANGELOG.md"))
         self.assertEqual(releases, sections)
-
-
-class Codeowners(unittest.TestCase):
-    def setUp(self):
-        self.text = read(".github/CODEOWNERS")
-        self.rules = {}
-        for line in self.text.splitlines():
-            parts = line.split("#", 1)[0].split()
-            if parts:
-                self.rules[parts[0]] = parts[1:]
-
-    def test_every_rule_names_the_owner_until_the_teams_have_write_access(self):
-        for path in ("*", "/AGENTS.md", "/docs/"):
-            with self.subTest(path=path):
-                self.assertEqual([OWNER], self.rules.get(path))
-
-    def test_the_comment_keeps_the_teams_as_the_target(self):
-        comments = "\n".join(line.split("#", 1)[1] for line in self.text.splitlines() if "#" in line)
-        for team in TEAMS:
-            with self.subTest(team=team):
-                self.assertIn(team, comments)
-        self.assertIn("write access", comments)
 
 
 class ActionlintConfig(unittest.TestCase):
