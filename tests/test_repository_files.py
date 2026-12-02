@@ -1,8 +1,9 @@
-"""The files that make the repository readable: AGENTS.md, CONTRIBUTING.md and SECURITY.md.
+"""The files that make the repository readable: AGENTS.md, CONTRIBUTING.md, SECURITY.md and CODEOWNERS.
 
-how-we-work/repository-style.md asks every repository for AGENTS.md, and a public one for CONTRIBUTING.md and
-SECURITY.md beside it. Each opens with its title, AGENTS.md names the checks CI runs, the README links to the
-contributing guide, and the security policy names a private channel. Remove one, or its heading, and this test fails.
+how-we-work/repository-style.md asks every repository for AGENTS.md and `.github/CODEOWNERS`, and a public one for
+CONTRIBUTING.md and SECURITY.md beside it. Each opens with its title, AGENTS.md names the checks CI runs, the README
+links to the contributing guide, the security policy names a private channel, and the owners are the maintainers'
+one line and nothing else. Remove one, change its heading, or add a line to CODEOWNERS, and this test fails.
 
     python3 -m unittest discover -s tests -v
 """
@@ -39,6 +40,11 @@ class RepositoryFiles(unittest.TestCase):
     def test_the_security_policy_names_a_private_channel(self):
         security = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
         self.assertIn("private vulnerability reporting", security)
+
+    def test_the_owners_are_the_maintainers_one_line(self):
+        codeowners = ROOT / ".github" / "CODEOWNERS"
+        self.assertTrue(codeowners.is_file(), ".github/CODEOWNERS is missing")
+        self.assertEqual("* @we-the-rebel-alliance/maintainers\n", codeowners.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

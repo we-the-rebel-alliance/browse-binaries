@@ -42,7 +42,7 @@ mkdocs.yml            the site's navigation and theme
 
 | Command | Does |
 |---|---|
-| `python3 -m unittest discover -s tests -v` | the guards on the workflows and on the repository's files: the Pages deploy runs only on a push to `master`, `ci` needs every other job, the README and the docs state the contract, and the three policy files are present |
+| `python3 -m unittest discover -s tests -v` | the guards on the workflows and on the repository's files: the Pages deploy runs only on a push to `master`, `ci` needs every other job, the README and the docs state the contract, the three policy files are present, and `.github/CODEOWNERS` is the maintainers' one line |
 | `python3 -m venv .venv` | creates the docs toolchain's virtual environment |
 | `.venv/bin/pip install -r docs/requirements.txt` | installs the pinned MkDocs and plugins |
 | `.venv/bin/mkdocs build --strict` | builds the site; a warning, a broken link or an unknown reference fails it |
