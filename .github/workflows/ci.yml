@@ -1,34 +1,29 @@
 name: ci
 
+# Four jobs. `tests` runs the guards on the workflows and on the repository's files. `docs` builds the site and
+# `actionlint` lints every workflow, each through the organisation's reusable workflow pinned to the reviewed commit
+# of we-the-rebel-alliance/.github. `ci` is the required check: it runs even when a job it needs failed, and fails
+# unless every one of them succeeded.
+#
+# Public repository: every job asks for the organisation's public runner, `boxd-public`, by name. A pull request from
+# a fork waits for approval before it runs there, so it never reaches the runner unreviewed.
+
 on:
   pull_request:
   push:
     branches: [master]
-  workflow_dispatch:
+  merge_group:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
-  docs:
-    name: docs
-    # The org's public self-hosted runner, named directly.
-    runs-on: boxd-public
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: python3 -m venv .venv && .venv/bin/pip install -r docs/requirements.txt
-      - run: .venv/bin/mkdocs build --strict
-
-  # The docs workflow's guard: its deploy runs only on a push to master, and its build on every trigger.
-  workflows:
-    name: workflows
+  tests:
+    name: tests
     runs-on: boxd-public
     timeout-minutes: 5
     steps:
@@ -37,11 +32,23 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -v
 
+  docs:
+    name: docs
+    uses: we-the-rebel-alliance/.github/.github/workflows/reusable-docs.yml@494b0603415be54b4028b4c33e4f64b1a3d98266
+    with:
+      runner: boxd-public
+
+  actionlint:
+    name: actionlint
+    uses: we-the-rebel-alliance/.github/.github/workflows/reusable-actionlint.yml@494b0603415be54b4028b4c33e4f64b1a3d98266
+    with:
+      runner: boxd-public
+
   # The one check the branch rule requires (`ci`): it passes only when every job above passed.
   ci:
     name: ci
     if: always()
-    needs: [docs, workflows]
+    needs: [tests, docs, actionlint]
     runs-on: boxd-public
     timeout-minutes: 5
     steps:

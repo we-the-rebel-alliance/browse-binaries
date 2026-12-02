@@ -51,8 +51,10 @@ upstream ones before going further.
 
 ## 3. Record it on Releases
 
-Add the version heading and the four rows of size and SHA-256 to [Releases](../reference/releases.md), and merge that
-pull request. The `docs` job builds the site strictly and `ci` must pass, so the Release is cut from a `master` commit
+Add the version heading and the four rows of size and SHA-256 to [Releases](../reference/releases.md), and a section
+that says what the version brought to
+[CHANGELOG.md](https://github.com/we-the-rebel-alliance/browse-binaries/blob/master/CHANGELOG.md). Merge that pull
+request. The `docs` job builds the site strictly and `ci` must pass, so the Release is cut from a `master` commit
 that already records it.
 
 ## 4. Publish it
