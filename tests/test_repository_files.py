@@ -1,10 +1,12 @@
 """The files that make the repository readable: AGENTS.md, CONTRIBUTING.md, CHANGELOG.md and CODEOWNERS.
 
 how-we-work/repository-style.md asks every repository for AGENTS.md, a public one for CONTRIBUTING.md, and a
-changelog with one section per release. It also asks for `.github/CODEOWNERS`, which names the organisation's teams
-and never a person. The organisation's SECURITY.md lives once, in `we-the-rebel-alliance/.github`, so a copy here is
-a defect: the `defaults` rule of `principles/scripts/repository-check` reports it. Remove one of these files, or its
-heading, and this test fails.
+changelog with one section per release. It also asks for `.github/CODEOWNERS`, which names the organisation's teams.
+The two teams #15 names have no write access to this repository yet, so the file names the owner who resolves today
+and keeps the teams as the target in its comment, as `we-the-rebel-alliance/.github` does for its own file. The
+organisation's SECURITY.md lives once, in `we-the-rebel-alliance/.github`, so a copy here is a defect: the `defaults`
+rule of `principles/scripts/repository-check` reports it. Remove one of these files, or its heading, and this test
+fails.
 
     python3 -m unittest discover -s tests -v
 """
@@ -20,6 +22,8 @@ CHECKS = (
     ".venv/bin/mkdocs build --strict",
 )
 RUNNERS = ("boxd", "boxd-public", "boxd-windows", "boxd-deploy")
+OWNER = "@joe-broadhead"
+TEAMS = ("@we-the-rebel-alliance/plugin-maintainers", "@we-the-rebel-alliance/contract-maintainers")
 
 
 def read(path):
@@ -55,25 +59,24 @@ class RepositoryFiles(unittest.TestCase):
 
 class Codeowners(unittest.TestCase):
     def setUp(self):
+        self.text = read(".github/CODEOWNERS")
         self.rules = {}
-        for line in read(".github/CODEOWNERS").splitlines():
+        for line in self.text.splitlines():
             parts = line.split("#", 1)[0].split()
             if parts:
                 self.rules[parts[0]] = parts[1:]
 
-    def test_every_file_has_the_plugin_maintainers(self):
-        self.assertEqual(["@we-the-rebel-alliance/plugin-maintainers"], self.rules.get("*"))
-
-    def test_the_agents_page_and_the_docs_have_the_contract_maintainers(self):
-        for path in ("/AGENTS.md", "/docs/"):
+    def test_every_rule_names_the_owner_until_the_teams_have_write_access(self):
+        for path in ("*", "/AGENTS.md", "/docs/"):
             with self.subTest(path=path):
-                self.assertEqual(["@we-the-rebel-alliance/contract-maintainers"], self.rules.get(path))
+                self.assertEqual([OWNER], self.rules.get(path))
 
-    def test_no_rule_names_a_person(self):
-        for path, owners in self.rules.items():
-            for owner in owners:
-                with self.subTest(path=path, owner=owner):
-                    self.assertEqual("@we-the-rebel-alliance", owner.rsplit("/", 1)[0])
+    def test_the_comment_keeps_the_teams_as_the_target(self):
+        comments = "\n".join(line.split("#", 1)[1] for line in self.text.splitlines() if "#" in line)
+        for team in TEAMS:
+            with self.subTest(team=team):
+                self.assertIn(team, comments)
+        self.assertIn("write access", comments)
 
 
 class ActionlintConfig(unittest.TestCase):
