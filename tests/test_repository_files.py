@@ -1,9 +1,10 @@
-"""The files that make the repository readable: AGENTS.md, CONTRIBUTING.md and CHANGELOG.md.
+"""The files that make the repository readable: AGENTS.md, CONTRIBUTING.md, CHANGELOG.md and CODEOWNERS.
 
 how-we-work/repository-style.md asks every repository for AGENTS.md, a public one for CONTRIBUTING.md, and a
-changelog with one section per release. The organisation's SECURITY.md lives once, in
-`we-the-rebel-alliance/.github`, so a copy here is a defect: the `defaults` rule of
-`principles/scripts/repository-check` reports it. Remove one of these files, or its heading, and this test fails.
+changelog with one section per release. It also asks for `.github/CODEOWNERS`, which names the maintainers' one team
+and nothing else. The organisation's SECURITY.md lives once, in `we-the-rebel-alliance/.github`, so a copy here is a
+defect: the `defaults` rule of `principles/scripts/repository-check` reports it. Remove one of these files, change its
+heading, or add a line to CODEOWNERS, and this test fails.
 
     python3 -m unittest discover -s tests -v
 """
@@ -50,6 +51,11 @@ class RepositoryFiles(unittest.TestCase):
         releases = re.findall(r"(?m)^## v(\S+)$", read("docs/reference/releases.md"))
         sections = re.findall(r"(?m)^## (\d+\.\d+\.\d+) \(\d{4}-\d{2}-\d{2}\)$", read("CHANGELOG.md"))
         self.assertEqual(releases, sections)
+
+    def test_the_owners_are_the_maintainers_one_line(self):
+        codeowners = ROOT / ".github" / "CODEOWNERS"
+        self.assertTrue(codeowners.is_file(), ".github/CODEOWNERS is missing")
+        self.assertEqual("* @we-the-rebel-alliance/maintainers\n", codeowners.read_text(encoding="utf-8"))
 
 
 class ActionlintConfig(unittest.TestCase):
