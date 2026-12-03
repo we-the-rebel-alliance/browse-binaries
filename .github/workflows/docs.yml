@@ -1,7 +1,9 @@
 name: docs
 
-# Publishes the built site to GitHub Pages on a push to the default branch. Pages itself is a repository setting,
-# and the master turns it on. The check that builds the site on every pull request is `docs` in ci.yml.
+# Publishes the built site to GitHub Pages through the organisation's reusable workflow, pinned to the reviewed
+# commit of we-the-rebel-alliance/.github. The reusable workflow's deploy job carries the condition, so a manual run
+# from another branch builds and stops, and only a push to master publishes. Its build job runs configure-pages and
+# upload-pages-artifact. Pages itself is a repository setting, and the master turns it on.
 
 on:
   push:
@@ -10,39 +12,13 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
-  build:
-    name: build
-    runs-on: boxd-public
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: python3 -m venv .venv && .venv/bin/pip install -r docs/requirements.txt
-      - run: .venv/bin/mkdocs build --strict
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: site
-
-  deploy:
-    name: deploy
-    needs: build
-    # The site publishes only from the default branch: a pull request builds and stops, and a manual
-    # run on another branch builds and stops too.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    runs-on: boxd-public
-    timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  pages:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: we-the-rebel-alliance/.github/.github/workflows/reusable-docs-publish.yml@494b0603415be54b4028b4c33e4f64b1a3d98266
+    with:
+      runner: boxd-public
