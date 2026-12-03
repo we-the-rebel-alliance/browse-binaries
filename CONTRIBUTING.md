@@ -17,7 +17,13 @@ python3 -m venv .venv
 ```
 
 `mkdocs build --strict` treats a warning as a failure, so a relative link to a missing page stops a pull request
-before CI does. `mkdocs serve` previews the site while you write.
+before CI does. `mkdocs serve` previews the site while you write. CI also runs actionlint 1.7.12 over
+`.github/workflows/`, through the organisation's reusable workflow; `.github/actionlint.yaml` names the runner labels
+for a local run.
+
+The organisation's [SECURITY.md](https://github.com/we-the-rebel-alliance/.github/blob/master/SECURITY.md) says how to
+report a vulnerability privately. Report a problem with this repository's assets or with the values it records there;
+a problem in browse itself belongs to [its vendor](https://github.com/anomalyco/browse).
 
 ## The docs
 

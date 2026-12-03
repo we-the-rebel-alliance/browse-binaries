@@ -1,29 +1,30 @@
 # CI
 
-Three workflows, all on our public runner, `boxd-public`.
+Three workflows. Every job runs on our public runner, `boxd-public`, which the organisation's decisions name
+directly. `ci.yml` and `docs.yml` do not carry their own copy of the docs build or of actionlint: they call the
+organisation's reusable workflows, pinned to the reviewed commit
+`494b0603415be54b4028b4c33e4f64b1a3d98266` of [we-the-rebel-alliance/.github](https://github.com/we-the-rebel-alliance/.github).
 
 ## `ci.yml`
 
-- `docs` installs `docs/requirements.txt` and builds the site with `mkdocs build --strict`, on every pull request
-  and on a push to `master`.
-- `workflows` runs the tests in `tests/`, which hold the guard on the docs workflow's deploy, the release workflow's
-  guards, and the rule that keeps the `ci` job needing every other job.
-- `ci` needs `docs` and `workflows` and is the one required check on `master`. It passes only when each of
-  them passed.
+- `tests` runs the tests in `tests/`, which hold the guards on the workflows and on the repository's files.
+- `docs` calls `reusable-docs.yml`: it installs `docs/requirements.txt` and builds the site with
+  `mkdocs build --strict`, on every pull request, every push to `master` and every merge queue run.
+- `actionlint` calls `reusable-actionlint.yml`: actionlint 1.7.12 checks every workflow, with the organisation's
+  runner labels.
+- `ci` needs `tests`, `docs` and `actionlint`, runs with `if: always()`, and is the one required check on `master`.
+  It passes only when all three passed, so a failed, cancelled or skipped job fails the check too.
+
+The triggers are `pull_request`, a push to `master` and `merge_group:`, so the merge queue waits for the same gate.
+One concurrency group cancels a superseded pull request run and never a push to `master`.
 
 ## `docs.yml`
 
-On a push to `master`, `docs.yml` builds the site again and publishes it to GitHub Pages at
-<https://we-the-rebel-alliance.github.io/browse-binaries/>. Pages is a repository setting, and the master turns it on.
-
-The `deploy` job carries its own guard, so a pull request builds the site and stops, a manual run on another branch
-builds and stops, and only a push to `master` publishes:
-
-```yaml
-if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-```
-
-The build runs on every trigger.
+On a push to `master`, and on a manual run, `docs.yml` calls `reusable-docs-publish.yml`, which builds the site,
+runs `configure-pages` and `upload-pages-artifact`, and deploys it to GitHub Pages at
+<https://we-the-rebel-alliance.github.io/browse-binaries/>. The reusable workflow's deploy job carries the guard,
+so a manual run on another branch builds and stops, and only a push to `master` publishes. Pages is a repository
+setting, and the master turns it on.
 
 ## `release.yml`
 
@@ -47,6 +48,9 @@ python3 -m venv .venv
 
 `mkdocs build --strict` treats a warning as a failure: a relative link to a missing page and an unknown reference
 both stop the build, so a page never merges broken.
+
+The `actionlint` job pins actionlint 1.7.12 and reads the organisation's runner labels. `.github/actionlint.yaml`
+holds the same four labels for a local run.
 
 The release workflow's script runs locally too; its `prepare` is the dry run, and it downloads about 235 MB for
 v0.0.15:

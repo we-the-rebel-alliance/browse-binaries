@@ -33,8 +33,10 @@ docs/guides/          verify a download, pin a tarball
 docs/reference/       the contract, the releases with the size and SHA-256 of every asset, and the upstream names
 docs/development/     mirroring a release, and CI
 tests/                the guards on the workflows and on the repository's files
+.github/              actionlint.yaml and the workflows
 .github/workflows/    ci.yml, docs.yml and release.yml
 scripts/              release.py, which the release workflow runs
+CHANGELOG.md          one section per mirrored release, newest first
 mkdocs.yml            the site's navigation and theme
 ```
 
@@ -42,14 +44,16 @@ mkdocs.yml            the site's navigation and theme
 
 | Command | Does |
 |---|---|
-| `python3 -m unittest discover -s tests -v` | the guards on the workflows and on the repository's files: the Pages deploy runs only on a push to `master`, `ci` needs every other job, the README and the docs state the contract, the three policy files are present, and `.github/CODEOWNERS` is the maintainers' one line |
+| `python3 -m unittest discover -s tests -v` | the guards on the workflows and on the repository's files: the reusable workflows are pinned and the `ci` job needs every other job, the README and the docs state the contract, the changelog has a section per release, and `.github/CODEOWNERS` is the maintainers' one line |
 | `python3 -m venv .venv` | creates the docs toolchain's virtual environment |
 | `.venv/bin/pip install -r docs/requirements.txt` | installs the pinned MkDocs and plugins |
 | `.venv/bin/mkdocs build --strict` | builds the site; a warning, a broken link or an unknown reference fails it |
 | `.venv/bin/mkdocs serve` | previews the site at <http://127.0.0.1:8000> |
 
-CI runs the tests and the docs build, and nothing else: there is no code to compile and no package to publish. Its
-one required check is `ci`, which needs `docs` and `workflows` and passes only when both passed.
+CI runs the tests, the docs build and actionlint, and nothing else: there is no code to compile and no package to
+publish. The docs and actionlint jobs call the organisation's reusable workflows, pinned to the reviewed commit of
+[we-the-rebel-alliance/.github](https://github.com/we-the-rebel-alliance/.github). Its one required check is `ci`,
+which needs `tests`, `docs` and `actionlint` and passes only when all three passed.
 
 ## Mirroring a release
 
@@ -70,12 +74,13 @@ never guess one, and never take one from another release.
    is a download, a check and a rename, nothing else.
 2. **A tag is not reused.** The owner runs the `release` workflow once the pull request merged and its checks passed.
 3. **The release table is the record.** `docs/reference/releases.md` holds the size and SHA-256 of every published
-   asset. browse-plugin records the same values, so a mirrored version moves both pins in the same window.
+   asset, and `CHANGELOG.md` says what each version brought. browse-plugin records the same values, so a mirrored
+   version moves both pins in the same window.
 4. **The strict build holds the site.** `mkdocs build --strict` fails on a relative link to a missing page and on an
    unknown reference, so a page never merges broken.
-5. **Every job runs on the public runner,** `boxd-public`, and every action is pinned by commit. The `ci` job is the
-   one required check, and the Pages deploy runs only from a push to `master`. [CI](docs/development/ci.md) has the
-   detail.
+5. **Every job runs on the public runner,** `boxd-public`. The organisation's reusable workflows are pinned to the
+   reviewed commit, every action in our own workflows is pinned by commit, and the Pages deploy runs only from a
+   push to `master`. The `ci` job is the one required check. [CI](docs/development/ci.md) has the detail.
 6. **No secrets.** The repository holds no credential, no token and no account.
 7. **One truth.** The upstream names and the archive's contents are on
    [Upstream](docs/reference/upstream.md); the procedure is on [Mirroring a release](docs/development/mirroring-a-release.md);

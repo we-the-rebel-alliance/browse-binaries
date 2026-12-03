@@ -1,9 +1,10 @@
-"""The docs workflow: its deploy runs only on a push to master, and its build on every trigger.
+"""The workflows: the organisation's reusable workflows, pinned, and the one required `ci` check.
 
-The rule is how-we-work/repository-style.md, "The deploy runs only on a push to the default branch".
-The deploy job carries its own `if:`, so a pull request builds the site and stops, and a manual run on
-another branch builds and stops. The push triggers and the guard name `master` alone, the default branch
-after the rename. Remove the guard, or widen either to another branch, and this test fails.
+`ci.yml` runs the tests, builds the site through `reusable-docs.yml` and lints the workflows through
+`reusable-actionlint.yml`, each pinned to the reviewed commit of `we-the-rebel-alliance/.github`. Its `ci` job
+needs every other job and runs with `if: always()`, so a failed, cancelled or skipped job fails the one check the
+organisation's ruleset requires. `docs.yml` publishes through `reusable-docs-publish.yml`, whose deploy job carries
+the guard that keeps a pull request, and a manual run on another branch, from publishing.
 
     python3 -m unittest discover -s tests -v
 """
@@ -13,7 +14,8 @@ import re
 import unittest
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
-GUARD = "github.event_name == 'push' && github.ref == 'refs/heads/master'"
+PIN = "494b0603415be54b4028b4c33e4f64b1a3d98266"
+REUSABLE = "we-the-rebel-alliance/.github/.github/workflows"
 
 
 def text(name):
@@ -40,38 +42,90 @@ def own(block, key):
     return [re.sub(r"\s+#.*$", "", value) for value in values]
 
 
-class DocsWorkflow(unittest.TestCase):
-    def setUp(self):
-        self.docs = text("docs.yml")
-
-    def test_the_deploy_runs_only_on_a_push_to_master(self):
-        self.assertEqual([GUARD], own(job(self.docs, "deploy"), "if"))
-
-    def test_the_build_runs_on_every_trigger(self):
-        self.assertEqual([], own(job(self.docs, "build"), "if"))
-
-    def test_the_deploy_publishes_what_the_build_built(self):
-        self.assertIn("build", own(job(self.docs, "deploy"), "needs"))
-
-    def test_a_manual_run_is_still_a_trigger(self):
-        self.assertRegex(self.docs, r"(?m)^  workflow_dispatch:\s*$")
-
-
 class CiWorkflow(unittest.TestCase):
-    def test_the_ci_check_needs_every_other_job(self):
-        ci = text("ci.yml")
-        jobs = set(re.findall(r"(?m)^  ([\w-]+):\s*$", ci.split("\njobs:\n", 1)[1])) - {"ci"}
-        needs = own(job(ci, "ci"), "needs")
+    def setUp(self):
+        self.ci = text("ci.yml")
+
+    def test_it_runs_on_a_pull_request_a_push_to_master_and_the_merge_queue(self):
+        triggers = self.ci.split("\njobs:\n", 1)[0]
+        self.assertRegex(triggers, r"(?m)^  pull_request:\s*$")
+        self.assertRegex(triggers, r"(?m)^  merge_group:\s*$")
+        self.assertRegex(triggers, r"(?m)^    branches: \[master\]$")
+
+    def test_a_superseded_run_is_cancelled_except_on_master(self):
+        self.assertIn("group: ci-${{ github.workflow }}-${{ github.ref }}", self.ci)
+        self.assertIn("cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}", self.ci)
+
+    def test_the_docs_job_calls_the_reusable_workflow(self):
+        block = job(self.ci, "docs")
+        self.assertEqual([f"{REUSABLE}/reusable-docs.yml@{PIN}"], own(block, "uses"))
+        self.assertIn("      runner: boxd-public", block)
+
+    def test_the_actionlint_job_calls_the_reusable_workflow(self):
+        block = job(self.ci, "actionlint")
+        self.assertEqual([f"{REUSABLE}/reusable-actionlint.yml@{PIN}"], own(block, "uses"))
+        self.assertIn("      runner: boxd-public", block)
+
+    def test_the_tests_job_runs_this_repositorys_tests(self):
+        block = "\n".join(job(self.ci, "tests"))
+        self.assertIn("python3 -m unittest discover -s tests -v", block)
+        self.assertIn("runs-on: boxd-public", block)
+
+    def test_the_required_check_needs_every_other_job(self):
+        jobs = set(re.findall(r"(?m)^  ([\w-]+):\s*$", self.ci.split("\njobs:\n", 1)[1])) - {"ci"}
+        needs = own(job(self.ci, "ci"), "needs")
         self.assertEqual(1, len(needs))
         listed = {name.strip() for name in needs[0].strip("[]").split(",")}
         self.assertEqual(jobs, listed)
 
+    def test_the_required_check_is_named_ci_and_always_runs(self):
+        block = job(self.ci, "ci")
+        self.assertEqual(["ci"], own(block, "name"))
+        self.assertEqual(["always()"], own(block, "if"))
 
-class PushTriggers(unittest.TestCase):
-    def test_a_push_to_master_runs_ci_and_the_docs_workflow(self):
+
+class DocsWorkflow(unittest.TestCase):
+    def setUp(self):
+        self.docs = text("docs.yml")
+
+    def test_it_publishes_through_the_reusable_workflow(self):
+        block = job(self.docs, "pages")
+        self.assertEqual([f"{REUSABLE}/reusable-docs-publish.yml@{PIN}"], own(block, "uses"))
+        self.assertIn("      runner: boxd-public", block)
+
+    def test_the_publishing_job_holds_the_pages_permissions(self):
+        block = "\n".join(job(self.docs, "pages"))
+        self.assertIn("      pages: write", block)
+        self.assertIn("      id-token: write", block)
+
+    def test_it_runs_a_push_to_master_and_a_manual_dispatch_only(self):
+        triggers = self.docs.split("\njobs:\n", 1)[0]
+        self.assertRegex(triggers, r"(?m)^  workflow_dispatch:\s*$")
+        self.assertRegex(triggers, r"(?m)^    branches: \[master\]$")
+        self.assertNotIn("pull_request", triggers)
+
+    def test_the_pages_steps_and_the_deploy_guard_live_in_the_reusable_workflow(self):
+        # configure-pages, upload-pages-artifact and deploy-pages, with the guard that keeps the deploy to a push
+        # to master, are in reusable-docs-publish.yml at the pinned commit: the caller holds no Pages step.
+        self.assertNotIn("actions/", self.docs)
+        self.assertNotIn("github.ref == 'refs/heads/master'", self.docs)
+
+
+class Pins(unittest.TestCase):
+    def test_every_reusable_workflow_is_pinned_to_the_reviewed_commit(self):
         for name in ("ci.yml", "docs.yml"):
-            with self.subTest(workflow=name):
-                self.assertRegex(text(name), r"(?m)^    branches: \[master\]$")
+            for reference in re.findall(r"(?m)^\s+(?:-\s+)?uses:\s*(\S+)", text(name)):
+                with self.subTest(workflow=name, uses=reference):
+                    if reference.startswith("we-the-rebel-alliance/.github/"):
+                        self.assertEqual(PIN, reference.rpartition("@")[2])
+
+    def test_every_other_action_is_pinned_by_commit(self):
+        for name in ("ci.yml", "docs.yml", "release.yml"):
+            for action in re.findall(r"(?m)^\s+(?:-\s+)?uses:\s*(\S+)", text(name)):
+                with self.subTest(workflow=name, uses=action):
+                    if action.startswith("we-the-rebel-alliance/.github/") or action.startswith("./"):
+                        continue
+                    self.assertRegex(action, r"@[0-9a-f]{40}$")
 
 
 if __name__ == "__main__":
