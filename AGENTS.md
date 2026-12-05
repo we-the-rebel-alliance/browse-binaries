@@ -35,7 +35,7 @@ docs/development/     mirroring a release, and CI
 tests/                the guards on the workflows and on the repository's files
 .github/              actionlint.yaml and the workflows
 .github/workflows/    ci.yml, docs.yml and release.yml
-scripts/              release.py, which the release workflow runs
+scripts/              release.py (which the release workflow runs) and check_upstream.py (which checks and bumps the recorded release)
 CHANGELOG.md          one section per mirrored release, newest first
 mkdocs.yml            the site's navigation and theme
 ```
@@ -44,6 +44,8 @@ mkdocs.yml            the site's navigation and theme
 
 | Command | Does |
 |---|---|
+| `python3 scripts/check_upstream.py check` | compares the newest recorded release in `docs/reference/releases.md` with the live upstream channel manifest (`--fail-if-outdated` exits 2 when behind) |
+| `python3 scripts/check_upstream.py bump --dry-run` | downloads and checks the four upstream tarballs for the channel's current version and prints the new release table and changelog section without writing files |
 | `python3 -m unittest discover -s tests -v` | the guards on the workflows and on the repository's files: the reusable workflows are pinned and the `ci` job needs every other job, the README and the docs state the contract, the changelog has a section per release, and `.github/CODEOWNERS` is the maintainers' one line |
 | `python3 -m venv .venv` | creates the docs toolchain's virtual environment |
 | `.venv/bin/pip install -r docs/requirements.txt` | installs the pinned MkDocs and plugins |
