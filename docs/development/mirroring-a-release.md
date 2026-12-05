@@ -30,6 +30,9 @@ The workflow reads a version's values from one of two places, and it chooses:
 - the upstream channel manifest at <https://anoma.ly/release/browse/cli/stable.json>, while it names the version;
 - browse-plugin's `manifest/browse.json`, once the channel has moved on.
 
+Both are read over https, and so is every tarball: a URL of another scheme is refused, and so is a redirect that
+leaves https. An upstream asset is one plain file name, because the download is written under it.
+
 A version that neither names is not mirrored: the workflow stops and says which version each holds. Do not take a value
 from another version or guess one. The four values are the upstream tarball's path, its size in bytes and its SHA-256,
 for each target on [Upstream](../reference/upstream.md).

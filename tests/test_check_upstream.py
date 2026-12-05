@@ -92,6 +92,43 @@ class CheckUpstream(unittest.TestCase):
             with self.assertRaises(check_upstream.CheckError):
                 check_upstream.check_upstream(releases_path=releases_md, fetch=lambda _url: {"release": {}})
 
+    def test_refuses_a_manifest_that_is_not_the_channels_shape(self):
+        for manifest in ([], "0.3.1", None, {"release": "0.3.1"}, {"release": ["0.3.1"]}, {"release": {"version": 3}}):
+            with self.subTest(manifest=manifest), tempfile.TemporaryDirectory() as tmp:
+                releases_md, _ = sample_docs(Path(tmp))
+                with self.assertRaises(check_upstream.CheckError):
+                    check_upstream.check_upstream(releases_path=releases_md, fetch=lambda _url, value=manifest: value)
+
+    def test_a_version_or_a_date_that_could_shape_a_path_or_a_heading_is_refused(self):
+        manifest, _ = channel_manifest("0.3.1")
+        with tempfile.TemporaryDirectory() as tmp:
+            releases_md, changelog_md = sample_docs(Path(tmp))
+            before = (releases_md.read_text(encoding="utf-8"), changelog_md.read_text(encoding="utf-8"))
+            fetched = []
+            for version in ("../0.3.1", "0.3.1/../../x", "0.3.1\n## v9.9.9", "0.3.1; rm -rf ~", "$(id)", "0.3"):
+                with self.subTest(version=version), self.assertRaises(release.ReleaseError):
+                    check_upstream.bump_release(
+                        version=version,
+                        date_text="2026-12-05",
+                        releases_path=releases_md,
+                        changelog_path=changelog_md,
+                        fetch_json=lambda _url: manifest,
+                        fetch_file=lambda url, path: fetched.append(url),
+                    )
+            for date_text in ("2026-12-05\n## 9.9.9 (2026-12-05)", "05/12/2026", "2026-12-5"):
+                with self.subTest(date=date_text), redirect_stdout(io.StringIO()):
+                    with self.assertRaises(check_upstream.CheckError):
+                        check_upstream.bump_release(
+                            date_text=date_text,
+                            releases_path=releases_md,
+                            changelog_path=changelog_md,
+                            fetch_json=lambda _url: manifest,
+                            fetch_file=lambda url, path: fetched.append(url),
+                        )
+            # Both are refused before a single tarball is asked for.
+            self.assertEqual([], fetched)
+            self.assertEqual(before, (releases_md.read_text(encoding="utf-8"), changelog_md.read_text(encoding="utf-8")))
+
 
 class BumpRelease(unittest.TestCase):
     def _fetcher(self, blobs):

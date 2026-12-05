@@ -19,6 +19,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
@@ -42,6 +43,8 @@ TARGETS = (
 
 VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
+# An upstream asset is one file name. It becomes the name the download is written under, so it holds no folder.
+ASSET_NAME = re.compile(r"^[0-9A-Za-z][0-9A-Za-z._+-]*\.tgz$")
 
 
 class ReleaseError(Exception):
@@ -94,6 +97,8 @@ def _asset(
         raise ReleaseError(f"{target}: the tarball's URL is not https: {url}")
     if not upstream_name.endswith(".tgz"):
         raise ReleaseError(f"{target}: the upstream asset is not a .tgz: {upstream_name}")
+    if not ASSET_NAME.fullmatch(upstream_name):
+        raise ReleaseError(f"{target}: the upstream asset is not a plain file name: {upstream_name!r}")
     try:
         bytes_ = int(size)
     except (TypeError, ValueError):
@@ -106,9 +111,28 @@ def _asset(
     return Asset(target, upstream, url, bytes_, digest, upstream_name)
 
 
-def _json(url: str) -> dict:
+class _HttpsOnlyRedirects(urllib.request.HTTPRedirectHandler):
+    """A redirect leads to another https URL or it is refused: a download never leaves TLS on its way."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlparse(newurl).scheme != "https":
+            raise urllib.error.URLError(f"refused a redirect that leaves https: {newurl}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_HttpsOnlyRedirects)
+
+
+def _open(url: str):
+    """Open one https URL. Any other scheme is refused, at the first request and at every redirect."""
+    if urllib.parse.urlparse(url).scheme != "https":
+        raise ReleaseError(f"refused a URL that is not https: {url}")
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=60) as response:
+    return _OPENER.open(request, timeout=60)
+
+
+def _json(url: str) -> dict:
+    with _open(url) as response:
         return json.load(response)
 
 
@@ -181,10 +205,9 @@ def resolve(version: str, fetch=_json) -> Release:
 
 def fetch_to(url: str, path: Path) -> tuple[int, str]:
     """Download one URL to a file, and return its size and SHA-256 as it was written."""
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     digest = hashlib.sha256()
     size = 0
-    with urllib.request.urlopen(request, timeout=60) as response, path.open("wb") as file:
+    with _open(url) as response, path.open("wb") as file:
         while chunk := response.read(1 << 20):
             file.write(chunk)
             digest.update(chunk)

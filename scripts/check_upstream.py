@@ -100,7 +100,8 @@ def check_upstream(
     recorded_list = recorded_versions(releases_path)
     recorded = recorded_list[0] if recorded_list else None
     manifest = fetch(release.CHANNEL_URL)
-    upstream_raw = (manifest.get("release") or {}).get("version")
+    named = manifest.get("release") if isinstance(manifest, dict) else None
+    upstream_raw = named.get("version") if isinstance(named, dict) else None
     if not isinstance(upstream_raw, str) or not upstream_raw.strip():
         raise CheckError("the upstream channel manifest names no release version")
     upstream = release.version_of(upstream_raw)
@@ -175,6 +176,8 @@ def bump_release(
         raise CheckError(f"browse {target_version} is already recorded in {releases_path.name}")
 
     day = date_text or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if not ISO_DATE.fullmatch(day):
+        raise CheckError(f"date must be YYYY-MM-DD, got {day!r}")
     with tempfile.TemporaryDirectory(prefix="browse-binaries-bump-") as tmp:
         verified = release.prepare(
             target_version,
