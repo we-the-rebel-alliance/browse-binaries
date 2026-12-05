@@ -3,6 +3,15 @@
 Each release is a tag `v<version>` with one tarball for each target. The version is the upstream browse CLI version,
 and the bytes are the upstream release's, unchanged.
 
+## v0.3.1
+
+| Target | Asset | Bytes | SHA-256 |
+|---|---|---:|---|
+| macOS arm64 | `browse-darwin-arm64-0.3.1.tgz` | 3282992 | `f0c1fd235248db78f601cf52c1a9d49fdd59ac5f2a80c27a2c84b98e1df02ad8` |
+| macOS x64 | `browse-darwin-x64-0.3.1.tgz` | 3495487 | `c3f094d29ff6494e91f4bfcefa358e912a71bb5ff7ca61ff204d6b8a75a992dd` |
+| Linux arm64 | `browse-linux-arm64-gnu-0.3.1.tgz` | 3720410 | `f1dce55957f6a1856a768e261c0b32e133a29902e0281499468b646c1c6b9af5` |
+| Linux x64 | `browse-linux-x64-gnu-0.3.1.tgz` | 3899226 | `b3f6957a7b3a8d3cb2e7c0629f9a34a965c79aa0d31ef4f98fcec7077c2d1925` |
+
 ## v0.0.15
 
 | Target | Asset | Bytes | SHA-256 |
@@ -25,8 +34,8 @@ Every release is listed on the
 ## Checking an asset
 
 ```bash
-tag=v0.0.15
-asset=browse-linux-x64-gnu-0.0.15.tgz
+tag=v0.3.1
+asset=browse-linux-x64-gnu-0.3.1.tgz
 curl -fsSLO "https://github.com/we-the-rebel-alliance/browse-binaries/releases/download/${tag}/${asset}"
 ```
 

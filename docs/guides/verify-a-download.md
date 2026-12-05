@@ -1,29 +1,29 @@
 # Verify a download
 
 A release asset is checked by its size and its SHA-256, and the archive is checked by its contents. The values below
-are for `browse-linux-x64-gnu-0.0.15.tgz`; [Releases](../reference/releases.md) has the values for every asset.
+are for `browse-linux-x64-gnu-0.3.1.tgz`; [Releases](../reference/releases.md) has the values for every asset.
 
 ## 1. Compare the size
 
 ```bash
-name=browse-linux-x64-gnu-0.0.15.tgz
+name=browse-linux-x64-gnu-0.3.1.tgz
 stat -c '%s' "$name"
 ```
 
-The value must be `63212548`. On macOS, `stat -f '%z' "$name"` prints the size.
+The value must be `3899226`. On macOS, `stat -f '%z' "$name"` prints the size.
 
 ## 2. Compare the SHA-256
 
 On Linux:
 
 ```bash
-printf '%s  %s\n' "282f6e9e8395eb918e6cde5c27f8222fdc6b415b6097b5373c18d07a2f871fa4" "$name" | sha256sum -c -
+printf '%s  %s\n' "b3f6957a7b3a8d3cb2e7c0629f9a34a965c79aa0d31ef4f98fcec7077c2d1925" "$name" | sha256sum -c -
 ```
 
 On macOS:
 
 ```bash
-printf '%s  %s\n' "282f6e9e8395eb918e6cde5c27f8222fdc6b415b6097b5373c18d07a2f871fa4" "$name" | shasum -a 256 -c -
+printf '%s  %s\n' "b3f6957a7b3a8d3cb2e7c0629f9a34a965c79aa0d31ef4f98fcec7077c2d1925" "$name" | shasum -a 256 -c -
 ```
 
 A match prints the file name and `OK`.
