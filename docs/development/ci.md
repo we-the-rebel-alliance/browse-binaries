@@ -52,9 +52,9 @@ both stop the build, so a page never merges broken.
 The `actionlint` job pins actionlint 1.7.12 and reads the organisation's runner labels. `.github/actionlint.yaml`
 holds the same four labels for a local run.
 
-The release workflow's script runs locally too; its `prepare` is the dry run, and it downloads about 235 MB for
-v0.0.15:
+The release workflow's script runs locally too; its `prepare` is the dry run, and it downloads about 14 MB for
+v0.3.1:
 
 ```bash
-python3 scripts/release.py prepare --version 0.0.15 --output-dir dist
+python3 scripts/release.py prepare --version 0.3.1 --output-dir dist
 ```

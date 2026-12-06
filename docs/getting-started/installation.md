@@ -8,7 +8,7 @@ download the archive, check it against [the release reference](../reference/rele
 - macOS on arm64 or x64, or Linux on arm64 or x64 with glibc.
 - `curl` and `tar`.
 - `sha256sum` on Linux, or `shasum` on macOS.
-- About 115 to 135 MB of disk for the unpacked binary, beside the archive.
+- About 6 to 8 MB of disk for the unpacked Rust CLI binary (`v0.3.1`), beside the archive (earlier `v0.0.15` builds needed about 115 to 135 MB).
 
 ## Choose the asset
 
@@ -22,12 +22,12 @@ download the archive, check it against [the release reference](../reference/rele
 ## Download and unpack
 
 ```bash
-version=0.0.15
+version=0.3.1
 target=linux-x64-gnu
 name="browse-${target}-${version}.tgz"
 
 curl -fsSLO "https://github.com/we-the-rebel-alliance/browse-binaries/releases/download/v${version}/${name}"
-printf '%s  %s\n' "282f6e9e8395eb918e6cde5c27f8222fdc6b415b6097b5373c18d07a2f871fa4" "$name" | sha256sum -c -
+printf '%s  %s\n' "b3f6957a7b3a8d3cb2e7c0629f9a34a965c79aa0d31ef4f98fcec7077c2d1925" "$name" | sha256sum -c -
 tar -xzf "$name"
 ```
 

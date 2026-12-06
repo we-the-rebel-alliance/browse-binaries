@@ -18,10 +18,20 @@ flowchart LR
 
 ## 1. Choose the version and read its values
 
-Mirror the version browse-plugin moves to. The workflow reads its values from one of two places, and it chooses:
+Mirror the version browse-plugin moves to. Check whether the upstream channel has moved ahead of the newest recorded
+release:
+
+```bash
+python3 scripts/check_upstream.py check --fail-if-outdated
+```
+
+The workflow reads a version's values from one of two places, and it chooses:
 
 - the upstream channel manifest at <https://anoma.ly/release/browse/cli/stable.json>, while it names the version;
 - browse-plugin's `manifest/browse.json`, once the channel has moved on.
+
+Both are read over https, and so is every tarball: a URL of another scheme is refused, and so is a redirect that
+leaves https. An upstream asset is one plain file name, because the download is written under it.
 
 A version that neither names is not mirrored: the workflow stops and says which version each holds. Do not take a value
 from another version or guess one. The four values are the upstream tarball's path, its size in bytes and its SHA-256,
@@ -36,14 +46,14 @@ and stops. It creates no tag and no Release, so it can run on a branch:
 gh workflow run release.yml \
   --repo we-the-rebel-alliance/browse-binaries \
   --ref <branch> \
-  -f version=0.1.5 \
+  -f version=0.3.1 \
   -f dry_run=true
 ```
 
 The same code runs locally, which is how a change to the workflow is proved before it merges:
 
 ```bash
-python3 scripts/release.py prepare --version 0.1.5 --output-dir dist
+python3 scripts/release.py prepare --version 0.3.1 --output-dir dist
 ```
 
 It writes the four assets and `dist/SHA256SUMS`, one `<sha256>  <asset>` line for each. Compare the values with the
@@ -53,19 +63,25 @@ upstream ones before going further.
 
 Add the version heading and the four rows of size and SHA-256 to [Releases](../reference/releases.md), and a section
 that says what the version brought to
-[CHANGELOG.md](https://github.com/we-the-rebel-alliance/browse-binaries/blob/master/CHANGELOG.md). Merge that pull
-request. The `docs` job builds the site strictly and `ci` must pass, so the Release is cut from a `master` commit
-that already records it.
+[CHANGELOG.md](https://github.com/we-the-rebel-alliance/browse-binaries/blob/master/CHANGELOG.md). `scripts/check_upstream.py bump`
+downloads, checks and writes both sections for the channel's current version (pass `--dry-run` to preview first):
+
+```bash
+python3 scripts/check_upstream.py bump --version 0.3.1
+```
+
+Merge that pull request. The `docs` job builds the site strictly and `ci` must pass, so the Release is cut from a
+`master` commit that already records it.
 
 ## 4. Publish it
 
-Dispatch the workflow on `master` with the version, without its `v` (`0.1.5`, not `v0.1.5`):
+Dispatch the workflow on `master` with the version, without its `v` (`0.3.1`, not `v0.3.1`):
 
 ```bash
 gh workflow run release.yml \
   --repo we-the-rebel-alliance/browse-binaries \
   --ref master \
-  -f version=0.1.5
+  -f version=0.3.1
 ```
 
 The workflow then:
@@ -85,7 +101,7 @@ Release that already exists stops the run before anything is written, so a versi
 Read the assets back and compare their names and sizes with the prepared files:
 
 ```bash
-gh release view "v0.1.5" --repo we-the-rebel-alliance/browse-binaries --json assets
+gh release view "v0.3.1" --repo we-the-rebel-alliance/browse-binaries --json assets
 ```
 
 The Release carries `SHA256SUMS` beside the four tarballs. Its tag points at a `master` commit whose CI passed.

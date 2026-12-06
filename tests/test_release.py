@@ -221,6 +221,71 @@ class Version(unittest.TestCase):
                 release.version_of(bad)
 
 
+class Sources(unittest.TestCase):
+    """What a version's values may name: one file, and https the whole way."""
+
+    def test_an_upstream_asset_that_names_a_folder_is_refused(self):
+        for name in ("../../outside.tgz", "/tmp/outside.tgz", "folder/inside.tgz", "..tgz", ".hidden.tgz",
+                     "a\\b.tgz", "opencode browse.tgz", ""):
+            pin = pin_manifest("0.0.15")
+            pin["targets"]["linux-x64-gnu"]["asset"] = name
+            with self.subTest(asset=name), self.assertRaises(release.ReleaseError):
+                release.from_pin(pin, "0.0.15")
+
+    def test_a_refused_asset_name_writes_nothing(self):
+        channel = channel_manifest("9.9.9")
+        pin = pin_manifest("0.0.15")
+        pin["targets"]["linux-x64-gnu"]["asset"] = "../escaped.tgz"
+        fetched = []
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "release"
+            with redirect_stdout(io.StringIO()), self.assertRaises(release.ReleaseError):
+                release.prepare(
+                    "0.0.15",
+                    directory,
+                    fetch_json=lambda url: channel if url == release.CHANNEL_URL else pin,
+                    fetch=lambda url, path: fetched.append(url),
+                )
+            self.assertEqual([], fetched)
+            self.assertEqual([], [path.name for path in Path(tmp).iterdir()])
+
+    def test_the_upstream_names_in_use_are_plain_file_names(self):
+        for version in ("0.0.15", "0.3.1", "1.0.0-rc.1"):
+            for asset in release.from_pin(pin_manifest(version), version).assets:
+                self.assertRegex(asset.upstream_name, release.ASSET_NAME)
+
+    def test_a_tarball_url_that_is_not_https_is_refused(self):
+        for url in ("http://anoma.ly/x.tgz", "file:///etc/x.tgz", "ftp://anoma.ly/x.tgz"):
+            pin = pin_manifest("0.0.15")
+            pin["targets"]["linux-x64-gnu"]["url"] = url
+            with self.subTest(url=url), self.assertRaises(release.ReleaseError):
+                release.from_pin(pin, "0.0.15")
+
+    def test_only_an_https_url_is_opened(self):
+        for url in ("http://anoma.ly/release/browse/cli/stable.json", "file:///etc/passwd", "ftp://anoma.ly/x",
+                    "/etc/passwd", ""):
+            with self.subTest(url=url), self.assertRaises(release.ReleaseError):
+                release._open(url)
+
+    def test_a_redirect_that_leaves_https_is_refused(self):
+        handler = release._HttpsOnlyRedirects()
+        request = release.urllib.request.Request(release.CHANNEL_URL)
+        for location in ("http://anoma.ly/release/browse/cli/stable.json", "ftp://anoma.ly/stable.json"):
+            with self.subTest(location=location), self.assertRaises(release.urllib.error.URLError):
+                handler.redirect_request(request, None, 302, "Found", {}, location)
+        followed = handler.redirect_request(request, None, 302, "Found", {}, "https://cdn.anoma.ly/stable.json")
+        self.assertEqual("https://cdn.anoma.ly/stable.json", followed.full_url)
+
+    def test_the_opener_follows_redirects_with_that_handler_alone(self):
+        redirects = [handler for handler in release._OPENER.handlers
+                     if isinstance(handler, release.urllib.request.HTTPRedirectHandler)]
+        self.assertEqual([release._HttpsOnlyRedirects], [type(handler) for handler in redirects])
+
+    def test_a_refused_redirect_is_a_failed_download_and_never_a_crash(self):
+        # The refusal is an OSError, which `download` retries once and then reports.
+        self.assertTrue(issubclass(release.urllib.error.URLError, OSError))
+
+
 class Resolve(unittest.TestCase):
     def test_the_channel_is_used_while_it_names_the_version(self):
         channel = channel_manifest("9.9.9")
