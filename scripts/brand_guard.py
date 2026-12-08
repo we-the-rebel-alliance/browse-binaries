@@ -30,8 +30,8 @@ ALLOWLIST = "scripts/brand-allowlist.json"
 # The product words, split so that neither half is the name. A name begins where the product's name begins and
 # carries the characters a name, path or type uses, so `host-name`, `Host.Name` and `hostName` are all names.
 NAMES = ("jel" + "ly", "to" + "qan")
-# The compact client's repository name, one rune, banned at a word edge so `prune` and `runner` still pass. An
-# edge is a byte that is not a letter or a digit, so an underscore still starts it and `work_rune` fails.
+# The compact client's four-letter repository name, banned at a word edge so `prune` and `runner` still pass. An
+# edge is a byte that is not a letter or a digit, so an underscore still starts it and `work_<name>` fails.
 COMPACT = "ru" + "ne"
 TOKEN = re.compile(r"(?:(?:%s)[-\w.+]*|(?<![A-Za-z0-9])%ss?(?![A-Za-z0-9]))" % ("|".join(NAMES), COMPACT), re.I)
 # A runtime file is code or configuration that runs: the scripts, the workflows and the site's own files.
@@ -70,10 +70,12 @@ def lexer(path):
 def strip_comments(text, line_comment, block_comment, quotes, triples, hash_only=False):
     """A file's text with its comments dropped and its strings, templates and quotes kept.
 
-    A Python triple-quoted string is one string, quotes and all. An escaped character never closes a string,
-    and a block comment runs to its own close, so no name hides behind a marker. A `#` begins a comment at the
-    start of a line, after whitespace, or after `:` and `-`, so a `#` inside a token such as
-    `https://example.com/#host` stays and the name after it is read.
+    A Python triple-quoted string is one string, quotes and all, and a backslash escapes inside it as it does in a
+    single-quoted one, so an escaped quote never closes the string early. A block comment runs to its own close,
+    searched from past its opener, so `/*/` stays open. A `#` begins a comment at the start of a line, after
+    whitespace, or after `:` and `-`, so a `#` inside a token such as `https://example.com/#host` stays and the name
+    after it is read. An apostrophe inside an unquoted word opens no string, so a YAML scalar such as
+    `Check the host's files` swallows no later comment.
     """
     out, index, size, closing = [], 0, len(text), None
     while index < size:
@@ -83,9 +85,18 @@ def strip_comments(text, line_comment, block_comment, quotes, triples, hash_only
                 index += len(closing)
                 closing = None
                 continue
-            if text[index] == "\\" and not closing.startswith('"""') and not closing.startswith("'''"):
+            if text[index] == "\\" and not (hash_only and closing == "'"):
+                # A single-quoted YAML, TOML or shell string has no escape, so its backslash is a character; every
+                # other string escapes its quote.
                 out.append(text[index:index + 2])
                 index += 2
+                continue
+            if hash_only and text[index] == "\n" and len(closing) == 1:
+                # A YAML, TOML or shell string opens and closes on its own line, as `strip_hash` reads it, so a
+                # quote left open by a mistake swallows no later comment.
+                closing = None
+                out.append(text[index])
+                index += 1
                 continue
             out.append(text[index])
             index += 1
@@ -96,8 +107,9 @@ def strip_comments(text, line_comment, block_comment, quotes, triples, hash_only
             index += 3
             continue
         if block_comment and text.startswith(block_comment, index):
-            close = text.find("-->" if block_comment == "<!--" else "*/", index)
-            index = size if close < 0 else close + len("-->" if block_comment == "<!--" else "*/")
+            end = "-->" if block_comment == "<!--" else "*/"
+            close = text.find(end, index + len(block_comment))
+            index = size if close < 0 else close + len(end)
             out.append(" ")
             continue
         if line_comment and text.startswith(line_comment, index) and (
@@ -105,7 +117,7 @@ def strip_comments(text, line_comment, block_comment, quotes, triples, hash_only
             end = text.find("\n", index)
             index = size if end < 0 else end
             continue
-        if text[index] in quotes:
+        if text[index] in quotes and (not hash_only or opens_quote(text, index)):
             closing = text[index]
             out.append(closing)
             index += 1
@@ -113,6 +125,17 @@ def strip_comments(text, line_comment, block_comment, quotes, triples, hash_only
         out.append(text[index])
         index += 1
     return "".join(out)
+
+
+def opens_quote(text, index):
+    """Whether the quote at `index` opens a string in a YAML, TOML or shell line, rather than sitting in a word.
+
+    A quote opens a string after `:`, `,`, `[`, `{`, `(`, `-`, `=` or whitespace, and at the start of a line. An
+    apostrophe inside a word, as in `name: Check the host's files`, is just a character, so it opens nothing and
+    the `#` of a later line is still read as a comment.
+    """
+    before = text[text.rfind("\n", 0, index) + 1:index]
+    return not before or before[-1] in ":,[{(-=" or before[-1].isspace()
 
 
 def opens_hash_comment(text, index):

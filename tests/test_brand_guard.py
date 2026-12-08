@@ -64,10 +64,34 @@ class Names(unittest.TestCase):
             ("scripts/host.yml", f"# the {NAMES[0]} mascot\nhost: 1\n"),
             ("scripts/host.js", f"// the {NAMES[0]} mascot\nconst host = 1;\n"),
             ("scripts/host.js", f"/* the {NAMES[0]} mascot */\nconst host = 1;\n"),
-            ("docs/javascripts/host.js", "const host = 1;\n"),
+            ("scripts/host.css", f"/* the {NAMES[0]} mascot */\nhost {{ display: none }}\n"),
         ):
             with self.subTest(path=path, text=text):
                 self.assertEqual([], findings({path: text}))
+
+    def test_an_apostrophe_in_a_yaml_word_swallows_no_later_comment(self):
+        text = f"name: Check the host's files\n# the {NAMES[0]} mascot\nrun: echo ok\n"
+        self.assertEqual([], findings({"scripts/host.yml": text}))
+        same = f"owner: the plan's cost\n# the {NAMES[0]} mascot\nrun: echo ok\n"
+        self.assertEqual([], findings({"scripts/host.yml": same}))
+        # The line the comment sat on is still read, so a name on it fails.
+        found = findings({"scripts/host.yml": f"name: Check the host's files\n# {NAMES[0]}\nrun: echo "
+                                               f"{NAMES[0]}\n"})
+        self.assertEqual([f"scripts/host.yml: `{NAMES[0]}`, a product name this repository carries in its "
+                          "runtime code at line 3"], found)
+
+    def test_an_escaped_quote_does_not_close_a_python_triple_string(self):
+        # The triple-quoted string runs to its own close, so the `#` of the name after the escaped quote is text.
+        found = findings({"scripts/host.py": '"""hello \\""" # the ' + NAMES[1] + '"""\n'})
+        self.assertEqual(1, len(found), found)
+        self.assertEqual([], findings({"scripts/host.py": f'"""safe"""\n# the {NAMES[1]} mascot\n'}))
+
+    def test_a_block_comment_that_opens_with_a_close_mark_stays_open(self):
+        # `/*/` is an opener followed by a slash, not an empty comment: the name after it is inside the comment.
+        self.assertEqual([], findings({"scripts/host.js": f"/*/ the {NAMES[0]} mascot */\nconst host = 1;\n"}))
+        self.assertEqual([], findings({"scripts/host.css": f"/*/ the {NAMES[0]} mascot */\nhost {{}}\n"}))
+        found = findings({"scripts/host.js": f"/*/ the {NAMES[0]} mascot */\nconst host = '{NAMES[0]}';\n"})
+        self.assertEqual(1, len(found), found)
 
     def test_a_name_a_string_carries_is_read(self):
         self.assertEqual([f"scripts/host.py: `{NAMES[0]}.example`, a product name this repository carries "
