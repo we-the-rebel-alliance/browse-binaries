@@ -30,9 +30,11 @@ setting, and the master turns it on.
 
 `release.yml` is a manual dispatch, never a pull request trigger. Its `mirror` job runs `scripts/release.py prepare`
 with a read-only token: it downloads the four upstream tarballs, checks each by size and SHA-256, names them after the
-target and writes `SHA256SUMS`. Its `publish` job holds `contents: write`, runs only on `master` and
-only when `dry_run` is false, and creates the tag and the Release. A dispatch with `dry_run` stops after `mirror`,
-so it can run on a branch. [Mirroring a release](mirroring-a-release.md) has the procedure.
+target and writes `SHA256SUMS`. Both jobs then check the prepared files against `SHA256SUMS` with
+`sha256sum -c SHA256SUMS`: `mirror` before it uploads them, and `publish` again as it downloads them. Its `publish`
+job holds `contents: write`, runs only on `master` and only when `dry_run` is false, and creates the tag and the
+Release. A dispatch with `dry_run` stops after `mirror`, so it can run on a branch.
+[Mirroring a release](mirroring-a-release.md) has the procedure.
 
 ## Locally
 

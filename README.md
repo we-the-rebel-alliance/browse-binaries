@@ -101,9 +101,10 @@ rules.
 
 A release is a tag `v<version>`, named for the upstream browse version, with the four tarballs
 `browse-<target>-<version>.tgz` and `SHA256SUMS` attached. The `release` workflow creates it: it downloads each
-tarball, checks its size and SHA-256, writes `SHA256SUMS` and publishes the tag and the Release, and it never
-replaces one. Only the owner runs it. [Mirroring a release](docs/development/mirroring-a-release.md) has the
-procedure, including the dry run and the update to [the release reference](docs/reference/releases.md).
+tarball, checks its size and SHA-256, writes `SHA256SUMS`, verifies the prepared files with
+`sha256sum -c SHA256SUMS` and publishes the tag and the Release, and it never replaces one. Only the owner runs it.
+[Mirroring a release](docs/development/mirroring-a-release.md) has the procedure, including the dry run and the
+update to [the release reference](docs/reference/releases.md).
 
 ## Licence
 

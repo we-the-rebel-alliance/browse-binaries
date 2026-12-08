@@ -90,7 +90,9 @@ The workflow then:
 2. checks its size and SHA-256, and downloads it again, never repairs it, if either differs;
 3. renames it to `browse-<target>-<version>.tgz`, with no repack;
 4. writes `SHA256SUMS`, one line for each of the four assets;
-5. checks that neither the tag `v<version>` nor its Release exists, creates both at the `master` commit the run read,
+5. checks the prepared files against `SHA256SUMS` with `sha256sum -c SHA256SUMS`, and checks them again the same way
+   after the upload, before anything is published;
+6. checks that neither the tag `v<version>` nor its Release exists, creates both at the `master` commit the run read,
    and attaches the four tarballs and `SHA256SUMS`.
 
 Only a run on `master` publishes: a real dispatch on any other branch fails before it downloads anything. A tag or a
