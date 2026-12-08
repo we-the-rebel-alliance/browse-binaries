@@ -1,8 +1,9 @@
 name: release
 
 # Publishes one mirrored browse version: the four upstream tarballs, checked by size and SHA-256, renamed after the
-# target, with SHA256SUMS, under a tag this workflow makes. A dispatch with dry_run stops after the checks; a real
-# run publishes only from master, and never replaces an existing tag or asset.
+# target, with SHA256SUMS, under a tag this workflow makes. Both jobs verify the prepared files with
+# `sha256sum -c SHA256SUMS` before the mirror uploads them and before publish creates anything. A dispatch with dry_run
+# stops after the checks; a real run publishes only from master, and never replaces an existing tag or asset.
 #
 #   gh workflow run release.yml --repo we-the-rebel-alliance/browse-binaries --ref master -f version=0.1.5
 
@@ -50,6 +51,8 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: python3 scripts/release.py prepare --version "$VERSION" --output-dir "$RUNNER_TEMP/release"
+      - name: Verify the prepared files against SHA256SUMS
+        run: (cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.dry_run == false
         with:
@@ -73,6 +76,8 @@ jobs:
         with:
           name: release-files
           path: ${{ runner.temp }}/release
+      - name: Verify the downloaded files against SHA256SUMS
+        run: (cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS)
       - name: Create the tag and the Release
         env:
           VERSION: ${{ inputs.version }}

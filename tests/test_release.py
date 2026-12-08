@@ -3,8 +3,9 @@
 The workflow publishes only from `master`, a dry run stops after the checks, and only the `publish` job holds a
 write token. The script resolves a version's values from the channel while it names the version or from
 browse-plugin's pin once it has moved on, checks each tarball's size and SHA-256, names it after the target,
-writes `SHA256SUMS`, and creates the tag and the Release only when neither exists. Remove one of those and a
-test here fails.
+writes `SHA256SUMS`, and creates the tag and the Release only when neither exists. Both jobs also check the prepared
+files with `sha256sum -c SHA256SUMS`, so an asset is never uploaded or published that its own sums do not name.
+Remove one of those and a test here fails.
 
     python3 -m unittest discover -s tests -v
 """
@@ -195,6 +196,22 @@ class ReleaseWorkflow(unittest.TestCase):
         self.assertIn("python3 scripts/release.py publish", self.text)
         self.assertNotIn("--clobber", self.text)
         self.assertNotIn("--clobber", (ROOT / "scripts" / "release.py").read_text(encoding="utf-8"))
+
+    def test_both_jobs_verify_the_prepared_files_with_sha256sum(self):
+        # The prepared directory is only what publishes once `sha256sum -c SHA256SUMS` has checked every line: in
+        # `mirror` before the files are uploaded, and in `publish` before the tag and the Release are made.
+        for name in ("mirror", "publish"):
+            with self.subTest(job=name):
+                self.assertIn('(cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS)',
+                              "\n".join(job(self.text, name)))
+
+    def test_the_verification_step_comes_before_the_upload_and_the_release(self):
+        for name, following in (("mirror", "upload-artifact"), ("publish", "release.py publish")):
+            with self.subTest(job=name):
+                steps = "\n".join(job(self.text, name))
+                self.assertIn("sha256sum -c SHA256SUMS", steps)
+                self.assertLess(steps.index("sha256sum -c SHA256SUMS"), steps.index(following),
+                                f"{name} must verify SHA256SUMS before {following}")
 
 
 class Targets(unittest.TestCase):
