@@ -12,8 +12,12 @@ organisation's reusable workflows, pinned to the reviewed commit
   `mkdocs build --strict`, on every pull request, every push to `master` and every merge queue run.
 - `actionlint` calls `reusable-actionlint.yml`: actionlint 1.7.12 checks every workflow, with the organisation's
   runner labels.
-- `ci` needs `tests`, `docs` and `actionlint`, runs with `if: always()`, and is the one required check on `master`.
-  It passes only when all three passed, so a failed, cancelled or skipped job fails the check too.
+- `brand` runs `python3 scripts/brand_guard.py --self-test`, which proves the guard fails on a planted name, a
+  planted path and a stale allowlist entry, and then `python3 scripts/brand_guard.py`, which reads every tracked
+  runtime file with its comments dropped and fails on a product name `scripts/brand-allowlist.json` does not hold
+  (principles#169, Principle 4.5).
+- `ci` needs `tests`, `docs`, `actionlint` and `brand`, runs with `if: always()`, and is the one required check on
+  `master`. It passes only when all four passed, so a failed, cancelled or skipped job fails the check too.
 
 The triggers are `pull_request`, a push to `master` and `merge_group:`, so the merge queue waits for the same gate.
 One concurrency group cancels a superseded pull request run and never a push to `master`.
@@ -42,6 +46,9 @@ CI runs the same commands:
 
 ```bash
 python3 -m unittest discover -s tests -v
+
+python3 scripts/brand_guard.py --self-test
+python3 scripts/brand_guard.py
 
 python3 -m venv .venv
 .venv/bin/pip install -r docs/requirements.txt
