@@ -14,7 +14,13 @@ import re
 import unittest
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
-PIN = "494b0603415be54b4028b4c33e4f64b1a3d98266"
+ROOT = Path(__file__).resolve().parents[1]
+PIN = "d4ae29804df00b27eacbb1acc3490d5416725e0d"
+# The commit this repository pinned before #25. `reusable-docs-publish.yml` at this commit carries no
+# `NODE_EXTRA_CA_CERTS`, and the `boxd` and `boxd-public` runners intercept TLS, so a publish run on `boxd-public`
+# failed at `actions/configure-pages` with `self-signed certificate in certificate chain` and nothing published.
+# Pinning it, or anything older, brings that failure back (browse-binaries#25).
+NO_CA_TRUST = "494b0603415be54b4028b4c33e4f64b1a3d98266"
 REUSABLE = "we-the-rebel-alliance/.github/.github/workflows"
 
 
@@ -126,6 +132,17 @@ class Pins(unittest.TestCase):
                     if action.startswith("we-the-rebel-alliance/.github/") or action.startswith("./"):
                         continue
                     self.assertRegex(action, r"@[0-9a-f]{40}$")
+
+    def test_the_publish_pin_carries_the_runners_ca_trust(self):
+        # Choosing which commit to review is the caller's, but one that predates the runner CA trust builds a site
+        # and then fails to publish it on `boxd-public`, so `docs.yml` never pins that one.
+        reference = own(job(text("docs.yml"), "pages"), "uses")[0]
+        self.assertNotEqual(NO_CA_TRUST, reference.rpartition("@")[2])
+
+    def test_the_ci_page_names_the_same_commit_as_the_workflows(self):
+        page = (ROOT / "docs" / "development" / "ci.md").read_text(encoding="utf-8")
+        self.assertIn(PIN, page)
+        self.assertNotIn(NO_CA_TRUST, page)
 
 
 if __name__ == "__main__":

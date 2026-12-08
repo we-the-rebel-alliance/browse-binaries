@@ -3,7 +3,7 @@
 Three workflows. Every job runs on our public runner, `boxd-public`, which the organisation's decisions name
 directly. `ci.yml` and `docs.yml` do not carry their own copy of the docs build or of actionlint: they call the
 organisation's reusable workflows, pinned to the reviewed commit
-`494b0603415be54b4028b4c33e4f64b1a3d98266` of [we-the-rebel-alliance/.github](https://github.com/we-the-rebel-alliance/.github).
+`d4ae29804df00b27eacbb1acc3490d5416725e0d` of [we-the-rebel-alliance/.github](https://github.com/we-the-rebel-alliance/.github).
 
 ## `ci.yml`
 
@@ -29,6 +29,11 @@ runs `configure-pages` and `upload-pages-artifact`, and deploys it to GitHub Pag
 <https://we-the-rebel-alliance.github.io/browse-binaries/>. The reusable workflow's deploy job carries the guard,
 so a manual run on another branch builds and stops, and only a push to `master` publishes. Pages is a repository
 setting, and the master turns it on.
+
+The pinned commit carries `NODE_EXTRA_CA_CERTS: /etc/ssl/certs/ca-certificates.crt`, which the workflow sets for
+every step. `boxd-public` intercepts TLS, and Node trusts only its bundled roots, so without it `configure-pages`
+fails with `self-signed certificate in certificate chain` and nothing publishes. That setting arrived after
+`494b060`, a commit this repository pinned earlier, so the pin never returns to it.
 
 ## `release.yml`
 
