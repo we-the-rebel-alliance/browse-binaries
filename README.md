@@ -50,7 +50,8 @@ by size and SHA-256 are available from this organisation as well as from the ven
 - **Published by its own workflow:** one dispatch mirrors a version, checks every byte against the upstream size and
   SHA-256, and never replaces a release.
 - **Four targets per release:** macOS arm64 and x64, Linux arm64 and x64, all glibc.
-- **Checked on every pull request:** the documentation site builds with `--strict`.
+- **Checked on every pull request:** the documentation site builds with `--strict`, and the brand guard proves no
+  runtime file names another product.
 - **A verification guide:** the size, the SHA-256 and the archive contents, with a command for macOS and for Linux.
 - **The release browse-plugin pins:** the same bytes it records in its `manifest/browse.json`.
 
@@ -82,11 +83,14 @@ The site is published at <https://we-the-rebel-alliance.github.io/browse-binarie
 
 ## Development
 
-The repository holds no product source. Its checks are the documentation site, built strictly, and the workflows'
-guards; CI runs the same commands:
+The repository holds no product source. Its checks are the documentation site, built strictly, the brand guard and
+the workflows' guards; CI runs the same commands:
 
 ```bash
 python3 -m unittest discover -s tests -v
+
+python3 scripts/brand_guard.py --self-test
+python3 scripts/brand_guard.py
 
 python3 -m venv .venv
 .venv/bin/pip install -r docs/requirements.txt

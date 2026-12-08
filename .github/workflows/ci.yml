@@ -1,9 +1,10 @@
 name: ci
 
-# Four jobs. `tests` runs the guards on the workflows and on the repository's files. `docs` builds the site and
-# `actionlint` lints every workflow, each through the organisation's reusable workflow pinned to the reviewed commit
-# of we-the-rebel-alliance/.github. `ci` is the required check: it runs even when a job it needs failed, and fails
-# unless every one of them succeeded.
+# Five jobs. `tests` runs the guards on the workflows and on the repository's files. `docs` builds the site,
+# `actionlint` lints every workflow, each through the organisation's reusable workflow pinned to the reviewed
+# commit of we-the-rebel-alliance/.github. `brand` proves the tree names no other product, and proves the guard
+# fails on a planted name, a planted path and a stale allowlist entry before it reads the tree. `ci` is the
+# required check: it runs even when a job it needs failed, and fails unless every one of them succeeded.
 #
 # Public repository: every job asks for the organisation's public runner, `boxd-public`, by name. A pull request from
 # a fork waits for approval before it runs there, so it never reaches the runner unreviewed.
@@ -44,11 +45,25 @@ jobs:
     with:
       runner: boxd-public
 
+  # No runtime file names another product (principles#169, Principle 4.5). The self-test runs first: it proves
+  # the guard fails on a planted name, a planted path and a stale allowlist entry, so a guard that could not
+  # fail never passes a tree.
+  brand:
+    name: brand
+    runs-on: boxd-public
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/brand_guard.py --self-test
+      - run: python3 scripts/brand_guard.py
+
   # The one check the branch rule requires (`ci`): it passes only when every job above passed.
   ci:
     name: ci
     if: always()
-    needs: [tests, docs, actionlint]
+    needs: [tests, docs, actionlint, brand]
     runs-on: boxd-public
     timeout-minutes: 5
     steps:

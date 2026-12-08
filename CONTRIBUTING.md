@@ -11,15 +11,21 @@ You need Python 3 and `git`. There is no compiler, no Node and no package to ins
 ```bash
 python3 -m unittest discover -s tests -v
 
+python3 scripts/brand_guard.py --self-test
+python3 scripts/brand_guard.py
+
 python3 -m venv .venv
 .venv/bin/pip install -r docs/requirements.txt
 .venv/bin/mkdocs build --strict
 ```
 
 `mkdocs build --strict` treats a warning as a failure, so a relative link to a missing page stops a pull request
-before CI does. `mkdocs serve` previews the site while you write. CI also runs actionlint 1.7.12 over
-`.github/workflows/`, through the organisation's reusable workflow; `.github/actionlint.yaml` names the runner labels
-for a local run.
+before CI does. `mkdocs serve` previews the site while you write.
+
+CI also runs the brand guard. `scripts/brand_guard.py` reads every tracked runtime file with its comments dropped,
+and fails on any product name `scripts/brand-allowlist.json` does not hold; `--self-test` proves it fails on a
+planted name, a planted path and a stale allowlist entry. And CI runs actionlint 1.7.12 over `.github/workflows/`,
+through the organisation's reusable workflow; `.github/actionlint.yaml` names the runner labels for a local run.
 
 The organisation's [SECURITY.md](https://github.com/we-the-rebel-alliance/.github/blob/master/SECURITY.md) says how to
 report a vulnerability privately. Report a problem with this repository's assets or with the values it records there;
