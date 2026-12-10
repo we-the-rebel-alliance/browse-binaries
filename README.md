@@ -1,13 +1,9 @@
 # browse-binaries
 
-<div align="center">
-
 [![CI](https://github.com/we-the-rebel-alliance/browse-binaries/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/we-the-rebel-alliance/browse-binaries/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-mkdocs%20material-blue.svg?logo=materialformkdocs&logoColor=white)](https://we-the-rebel-alliance.github.io/browse-binaries/)
 [![Release](https://img.shields.io/github/v/release/we-the-rebel-alliance/browse-binaries?logo=github)](https://github.com/we-the-rebel-alliance/browse-binaries/releases)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-yellow.svg)](LICENSE)
-
-</div>
 
 The browse CLI's released tarballs, mirrored for the platforms
 [browse-plugin](https://github.com/we-the-rebel-alliance/browse-plugin) runs on: macOS arm64 and x64, and Linux arm64
