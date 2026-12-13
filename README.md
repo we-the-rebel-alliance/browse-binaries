@@ -14,7 +14,7 @@ by size and SHA-256 are available from this organisation as well as from the ven
 
 - **Download the CLI for your target:** macOS arm64 or x64, Linux arm64 or x64, one tarball each.
 - **Check a download by size and SHA-256**, against the values recorded here and in browse-plugin's pin.
-- **Pin a version by tag:** `v0.3.1` is browse 0.3.1, and the bytes are the upstream release's, unchanged.
+- **Pin a version by tag:** `v0.4.0` is browse 0.4.0, and the bytes are the upstream release's, unchanged.
 - **Trace a release to its upstream:** the upstream target, asset name and licence are recorded for every one.
 - **Read the archive before you run it:** three files and no install script.
 
@@ -54,16 +54,16 @@ by size and SHA-256 are available from this organisation as well as from the ven
 ## 30-second start
 
 ```bash
-version=0.3.1
+version=0.4.0
 target=linux-x64-gnu
 name="browse-${target}-${version}.tgz"
 curl -fsSLO "https://github.com/we-the-rebel-alliance/browse-binaries/releases/download/v${version}/${name}"
-printf '%s  %s\n' "b3f6957a7b3a8d3cb2e7c0629f9a34a965c79aa0d31ef4f98fcec7077c2d1925" "$name" | sha256sum -c -
+printf '%s  %s\n' "7f9b4266a85428114c9a405f7c53eab159f2c5930c816fbfdbbf5a8f9d521986" "$name" | sha256sum -c -
 tar -xzf "$name"
 ./package/bin/browse --version
 ```
 
-The last command prints `0.3.1`. For macOS, replace `linux-x64-gnu` with `darwin-arm64` or `darwin-x64`, and the
+The last command prints `0.4.0`. For macOS, replace `linux-x64-gnu` with `darwin-arm64` or `darwin-x64`, and the
 hash with the one on [Releases](docs/reference/releases.md); use `shasum -a 256 -c` in place of `sha256sum -c`.
 
 ## Documentation
