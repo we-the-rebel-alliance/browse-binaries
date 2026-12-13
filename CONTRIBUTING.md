@@ -25,7 +25,10 @@ before CI does. `mkdocs serve` previews the site while you write.
 CI also runs the brand guard. `scripts/brand_guard.py` reads every tracked runtime file with its comments dropped,
 and fails on any product name `scripts/brand-allowlist.json` does not hold; `--self-test` proves it fails on a
 planted name, a planted path and a stale allowlist entry. And CI runs actionlint 1.7.12 over `.github/workflows/`,
-through the organisation's reusable workflow; `.github/actionlint.yaml` names the runner labels for a local run.
+through the organisation's reusable workflow; `.github/actionlint.yaml` names the runner labels for a local run. It
+also runs the organisation's repository standards checker through `reusable-repository-check.yml` at `@master`
+(Decision 0058), which checks the README section order and managed header, the `AGENTS.md` baseline, `CODEOWNERS`,
+the MkDocs pins, the action pins, the runner labels and the house style.
 
 The organisation's [SECURITY.md](https://github.com/we-the-rebel-alliance/.github/blob/master/SECURITY.md) says how to
 report a vulnerability privately. Report a problem with this repository's assets or with the values it records there;
