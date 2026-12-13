@@ -46,14 +46,14 @@ and stops. It creates no tag and no Release, so it can run on a branch:
 gh workflow run release.yml \
   --repo we-the-rebel-alliance/browse-binaries \
   --ref <branch> \
-  -f version=0.3.1 \
+  -f version=0.4.0 \
   -f dry_run=true
 ```
 
 The same code runs locally, which is how a change to the workflow is proved before it merges:
 
 ```bash
-python3 scripts/release.py prepare --version 0.3.1 --output-dir dist
+python3 scripts/release.py prepare --version 0.4.0 --output-dir dist
 ```
 
 It writes the four assets and `dist/SHA256SUMS`, one `<sha256>  <asset>` line for each. Compare the values with the
@@ -67,7 +67,7 @@ that says what the version brought to
 downloads, checks and writes both sections for the channel's current version (pass `--dry-run` to preview first):
 
 ```bash
-python3 scripts/check_upstream.py bump --version 0.3.1
+python3 scripts/check_upstream.py bump --version 0.4.0
 ```
 
 Merge that pull request. The `docs` job builds the site strictly and `ci` must pass, so the Release is cut from a
@@ -75,13 +75,13 @@ Merge that pull request. The `docs` job builds the site strictly and `ci` must p
 
 ## 4. Publish it
 
-Dispatch the workflow on `master` with the version, without its `v` (`0.3.1`, not `v0.3.1`):
+Dispatch the workflow on `master` with the version, without its `v` (`0.4.0`, not `v0.4.0`):
 
 ```bash
 gh workflow run release.yml \
   --repo we-the-rebel-alliance/browse-binaries \
   --ref master \
-  -f version=0.3.1
+  -f version=0.4.0
 ```
 
 The workflow then:
@@ -103,7 +103,7 @@ Release that already exists stops the run before anything is written, so a versi
 Read the assets back and compare their names and sizes with the prepared files:
 
 ```bash
-gh release view "v0.3.1" --repo we-the-rebel-alliance/browse-binaries --json assets
+gh release view "v0.4.0" --repo we-the-rebel-alliance/browse-binaries --json assets
 ```
 
 The Release carries `SHA256SUMS` beside the four tarballs. Its tag points at a `master` commit whose CI passed.

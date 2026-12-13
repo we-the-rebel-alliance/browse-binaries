@@ -3,16 +3,16 @@
 ## Download, verify and run
 
 ```bash
-version=0.3.1
+version=0.4.0
 target=linux-x64-gnu
 name="browse-${target}-${version}.tgz"
 curl -fsSLO "https://github.com/we-the-rebel-alliance/browse-binaries/releases/download/v${version}/${name}"
-printf '%s  %s\n' "b3f6957a7b3a8d3cb2e7c0629f9a34a965c79aa0d31ef4f98fcec7077c2d1925" "$name" | sha256sum -c -
+printf '%s  %s\n' "7f9b4266a85428114c9a405f7c53eab159f2c5930c816fbfdbbf5a8f9d521986" "$name" | sha256sum -c -
 tar -xzf "$name"
 ./package/bin/browse --version
 ```
 
-`browse --version` prints the upstream version, `0.3.1`. `browse --help` lists the commands.
+`browse --version` prints the upstream version, `0.4.0`. `browse --help` lists the commands.
 
 ## What the archive holds
 
