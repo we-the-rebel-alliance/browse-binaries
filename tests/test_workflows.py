@@ -72,6 +72,14 @@ class CiWorkflow(unittest.TestCase):
         self.assertEqual([f"{REUSABLE}/reusable-actionlint.yml@{PIN}"], own(block, "uses"))
         self.assertIn("      runner: boxd-public", block)
 
+    def test_the_repo_check_job_calls_the_organisation_checker(self):
+        # Decision 0058: the checker follows `@master`, because `.github` protects that workflow with its own
+        # required `ci` check rather than a reviewed commit.
+        block = job(self.ci, "repo-check")
+        self.assertEqual([f"{REUSABLE}/reusable-repository-check.yml@master"], own(block, "uses"))
+        self.assertIn("      runner: boxd-public", block)
+        self.assertIn("      kind: tool", block)
+
     def test_the_tests_job_runs_this_repositorys_tests(self):
         block = "\n".join(job(self.ci, "tests"))
         self.assertIn("python3 -m unittest discover -s tests -v", block)
@@ -119,11 +127,22 @@ class DocsWorkflow(unittest.TestCase):
 
 class Pins(unittest.TestCase):
     def test_every_reusable_workflow_is_pinned_to_the_reviewed_commit(self):
+        # Choosing which commit to review is the caller's, but one that predates the runner CA trust builds a site
+        # and then fails to publish it on `boxd-public`, so `docs.yml` never pins that one.
         for name in ("ci.yml", "docs.yml"):
             for reference in re.findall(r"(?m)^\s+(?:-\s+)?uses:\s*(\S+)", text(name)):
                 with self.subTest(workflow=name, uses=reference):
-                    if reference.startswith("we-the-rebel-alliance/.github/"):
-                        self.assertEqual(PIN, reference.rpartition("@")[2])
+                    if not reference.startswith("we-the-rebel-alliance/.github/"):
+                        continue
+                    if reference.endswith("/reusable-repository-check.yml@master"):
+                        # Decision 0058: the checker follows `@master`, and `.github` protects that workflow with
+                        # its own required `ci` check rather than a reviewed commit.
+                        continue
+                    self.assertEqual(PIN, reference.rpartition("@")[2])
+
+    def test_the_repository_check_follows_master(self):
+        reference = own(job(text("ci.yml"), "repo-check"), "uses")[0]
+        self.assertEqual("master", reference.rpartition("@")[2])
 
     def test_every_other_action_is_pinned_by_commit(self):
         for name in ("ci.yml", "docs.yml", "release.yml"):

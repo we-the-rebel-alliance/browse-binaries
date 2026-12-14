@@ -1,9 +1,10 @@
 # CI
 
-Three workflows. Every job runs on our public runner, `boxd-public`, which the organisation's decisions name
-directly. `ci.yml` and `docs.yml` do not carry their own copy of the docs build or of actionlint: they call the
-organisation's reusable workflows, pinned to the reviewed commit
-`d4ae29804df00b27eacbb1acc3490d5416725e0d` of [we-the-rebel-alliance/.github](https://github.com/we-the-rebel-alliance/.github).
+Four workflows. Every job runs on our public runner, `boxd-public`, which the organisation's decisions name
+directly. `ci.yml` and `docs.yml` do not carry their own copy of the docs build, of actionlint or of the repository
+standards check: they call the organisation's reusable workflows. `docs` and `actionlint` pin the reviewed commit
+`d4ae29804df00b27eacbb1acc3490d5416725e0d` of [we-the-rebel-alliance/.github](https://github.com/we-the-rebel-alliance/.github);
+`repo-check` follows `@master`, whose workflow `.github` protects with its own required `ci` check (Decision 0058).
 
 ## `ci.yml`
 
@@ -12,12 +13,17 @@ organisation's reusable workflows, pinned to the reviewed commit
   `mkdocs build --strict`, on every pull request, every push to `master` and every merge queue run.
 - `actionlint` calls `reusable-actionlint.yml`: actionlint 1.7.12 checks every workflow, with the organisation's
   runner labels.
+- `repo-check` calls `reusable-repository-check.yml` at `@master` with `kind: tool`: it runs the organisation's
+  repository standards checker over the checkout (Decision 0058), covering the README section order, the managed
+  header, the `AGENTS.md` baseline, `CODEOWNERS`, the MkDocs OpenMono pins, the action pins, the runner labels and
+  the house style.
 - `brand` runs `python3 scripts/brand_guard.py --self-test`, which proves the guard fails on a planted name, a
   planted path and a stale allowlist entry, and then `python3 scripts/brand_guard.py`, which reads every tracked
   runtime file with its comments dropped and fails on a product name `scripts/brand-allowlist.json` does not hold
   (principles#169, Principle 4.5).
-- `ci` needs `tests`, `docs`, `actionlint` and `brand`, runs with `if: always()`, and is the one required check on
-  `master`. It passes only when all four passed, so a failed, cancelled or skipped job fails the check too.
+- `ci` needs `tests`, `docs`, `actionlint`, `repo-check` and `brand`, runs with `if: always()`, and is the one
+  required check on `master`. It passes only when all five passed, so a failed, cancelled or skipped job fails the
+  check too.
 
 The triggers are `pull_request`, a push to `master` and `merge_group:`, so the merge queue waits for the same gate.
 One concurrency group cancels a superseded pull request run and never a push to `master`.
@@ -65,6 +71,13 @@ both stop the build, so a page never merges broken.
 
 The `actionlint` job pins actionlint 1.7.12 and reads the organisation's runner labels. `.github/actionlint.yaml`
 holds the same four labels for a local run.
+
+The `repo-check` job runs the organisation's checker over the checkout; it is the same check as the local one, and
+it follows `@master` rather than a reviewed commit (Decision 0058):
+
+```bash
+python3 .org-github/scripts/repo-check --local --root . --repo browse-binaries --kind tool --public true --default-branch master
+```
 
 The release workflow's script runs locally too; its `prepare` is the dry run, and it downloads about 15 MB for
 v0.4.0:

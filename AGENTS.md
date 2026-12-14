@@ -48,16 +48,16 @@ mkdocs.yml            the site's navigation and theme
 | `python3 scripts/check_upstream.py bump --dry-run` | downloads and checks the four upstream tarballs for the channel's current version and prints the new release table and changelog section without writing files |
 | `python3 scripts/brand_guard.py` | reads every tracked runtime file with its comments dropped, and fails on any product name `scripts/brand-allowlist.json` does not hold |
 | `python3 scripts/brand_guard.py --self-test` | proves the guard fails on a planted name, a planted path and a stale allowlist entry, and passes a name in a comment |
-| `python3 -m unittest discover -s tests -v` | the guards on the workflows and on the repository's files: the reusable workflows are pinned and the `ci` job needs every other job, the README and the docs state the contract, the changelog has a section per release, and `.github/CODEOWNERS` is the maintainers' one line |
+| `python3 -m unittest discover -s tests -v` | the guards on the workflows and on the repository's files: the reusable workflows are pinned, except the repository checker which follows `@master`, and the `ci` job needs every other job, the README and the docs state the contract, the changelog has a section per release, and `.github/CODEOWNERS` is the maintainers' one line |
 | `python3 -m venv .venv` | creates the docs toolchain's virtual environment |
 | `.venv/bin/pip install -r docs/requirements.txt` | installs the pinned MkDocs and plugins |
 | `.venv/bin/mkdocs build --strict` | builds the site; a warning, a broken link or an unknown reference fails it |
 | `.venv/bin/mkdocs serve` | previews the site at <http://127.0.0.1:8000> |
 
-CI runs the tests, the docs build, actionlint and the brand guard, and nothing else: there is no code to compile and no
-package to publish. The docs and actionlint jobs call the organisation's reusable workflows, pinned to the reviewed
-commit of [we-the-rebel-alliance/.github](https://github.com/we-the-rebel-alliance/.github). Its one required check
-is `ci`, which needs `tests`, `docs`, `actionlint` and `brand` and passes only when all four passed.
+CI runs the tests, the docs build, actionlint, the repository standards checker and the brand guard, and nothing else:
+there is no code to compile and no package to publish. The docs, actionlint and repo-check jobs call the
+organisation's reusable workflows; `repo-check` follows `@master`, protected in `.github` by its own required `ci`
+check (Decision 0058), and `ci` here needs `tests`, `docs`, `actionlint`, `repo-check` and `brand`.
 
 ## Mirroring a release
 
@@ -84,7 +84,9 @@ never guess one, and never take one from another release.
    unknown reference, so a page never merges broken.
 5. **Every job runs on the public runner,** `boxd-public`. The organisation's reusable workflows are pinned to the
    reviewed commit, every action in our own workflows is pinned by commit, and the Pages deploy runs only from a
-   push to `master`. The `ci` job is the one required check. [CI](docs/development/ci.md) has the detail.
+   push to `master`. The `repo-check` job follows `@master`, and `.github` protects that workflow with its own
+   required `ci` check (Decision 0058). The `ci` job is the one required check. [CI](docs/development/ci.md) has the
+   detail.
 6. **No secrets.** The repository holds no credential, no token and no account.
 7. **One truth.** The upstream names and the archive's contents are on
    [Upstream](docs/reference/upstream.md); the procedure is on [Mirroring a release](docs/development/mirroring-a-release.md);
@@ -105,3 +107,14 @@ never guess one, and never take one from another release.
 - Publishing a release or a tag by any route other than the `release` workflow, or deploying the site by hand.
 - Committing `site/`, the build output.
 - Taking a value from another version, or from the channel once it has moved past the version being mirrored.
+
+<!-- org-baseline:start -->
+## Organisation baseline
+
+- **House style:** British English, short sentences, zero contractions and zero em or en dashes in prose.
+- **Brand neutrality:** standalone platforms, services, plugins and contracts never name a client brand.
+- **Pull requests:** branch from `master`, keep one concern per pull request and pass `ci` before merge.
+- **No direct pushes or unapproved tags:** never push directly to `master` and never tag a release without approval.
+- **Secrets:** never commit, log or print credentials, tokens or private keys.
+- **Standards:** [repository-style.md](https://github.com/we-the-rebel-alliance/principles/blob/master/how-we-work/repository-style.md).
+<!-- org-baseline:end -->

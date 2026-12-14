@@ -1,9 +1,39 @@
 # browse-binaries
 
-[![CI](https://github.com/we-the-rebel-alliance/browse-binaries/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/we-the-rebel-alliance/browse-binaries/actions/workflows/ci.yml)
-[![Docs](https://img.shields.io/badge/docs-mkdocs%20material-blue.svg?logo=materialformkdocs&logoColor=white)](https://we-the-rebel-alliance.github.io/browse-binaries/)
-[![Release](https://img.shields.io/github/v/release/we-the-rebel-alliance/browse-binaries?logo=github)](https://github.com/we-the-rebel-alliance/browse-binaries/releases)
-[![Licence: MIT](https://img.shields.io/badge/licence-MIT-yellow.svg)](LICENSE)
+<!-- header:start -->
+<!-- header:meta {"title":"Browse Binaries","tagline_1":"Pinned browse CLI tarballs, byte for byte.","tagline_2":"Verified mirror for browse-plugin releases.","strip":"4 platforms \u00b7 SHA256SUMS \u00b7 Immutable tags \u00b7 Byte-exact mirror","licence":"MIT","lang":"Python","has_release":true} -->
+
+<div align="center">
+
+[![ci](https://github.com/we-the-rebel-alliance/browse-binaries/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/we-the-rebel-alliance/browse-binaries/actions/workflows/ci.yml)
+[![docs](https://img.shields.io/badge/docs-mkdocs%20material-blue.svg)](https://we-the-rebel-alliance.github.io/browse-binaries/)
+[![release](https://img.shields.io/github/v/release/we-the-rebel-alliance/browse-binaries?include_prereleases&label=release&logo=github)](https://github.com/we-the-rebel-alliance/browse-binaries/releases)
+[![licence](https://img.shields.io/badge/licence-MIT-yellow.svg)](LICENSE)
+[![runtime](https://img.shields.io/badge/runtime-Python-orange.svg)](#development)
+
+</div>
+
+```text
+ ____                               ____  _                  _
+| __ ) _ __ _____      _____  ___  | __ )(_)_ __   __ _ _ __(_) ___  ___
+|  _ \| '__/ _ \ \ /\ / / __|/ _ \ |  _ \| | '_ \ / _` | '__| |/ _ \/ __|
+| |_) | | | (_) \ V  V /\__ \  __/ | |_) | | | | | (_| | |  | |  __/\__ \
+|____/|_|  \___/ \_/\_/ |___/\___| |____/|_|_| |_|\__,_|_|  |_|\___||___/
+
+   Pinned browse CLI tarballs, byte for byte.
+   Verified mirror for browse-plugin releases.
+```
+
+<div align="center">
+
+**Pinned browse CLI tarballs, byte for byte. Verified mirror for browse-plugin releases.**
+4 platforms · SHA256SUMS · Immutable tags · Byte-exact mirror
+
+[Docs](https://we-the-rebel-alliance.github.io/browse-binaries/) · [Quickstart](#30-second-start) · [Contract](docs/reference/contract.md) · [Development](#development) · [Security](https://github.com/we-the-rebel-alliance/browse-binaries/security/policy)
+
+</div>
+
+<!-- header:end -->
 
 The browse CLI's released tarballs, mirrored for the platforms
 [browse-plugin](https://github.com/we-the-rebel-alliance/browse-plugin) runs on: macOS arm64 and x64, and Linux arm64
